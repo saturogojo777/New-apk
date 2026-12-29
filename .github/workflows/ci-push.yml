@@ -35,22 +35,40 @@ jobs:
         run: node scripts/generate-metadata-json.mjs
       - name: Capacitor sync Android
         run: npx cap sync android
+      - name: Set up local.properties for CI
+        run: |
+          echo "sdk.dir=$ANDROID_HOME" > android/local.properties
+          cat android/local.properties
+          ls -lh android/local.properties
       - name: Assemble Debug APK (arm64-v8a)
         working-directory: android
-        run: ./gradlew assembleDebug --stacktrace
+        run: |
+          chmod +x ./gradlew
+          ./gradlew assembleDebug --stacktrace --info 2>&1 | tee ../gradle.log
       - name: Upload APK artifact
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: app-debug-apk
           path: |
             android/app/build/outputs/apk/debug/app-debug.apk
             dist/metadata.json
+            gradle.log
           if-no-files-found: warn
           retention-days: 7
+      - name: Show gradle log on failure
+        if: failure()
+        run: |
+          echo "=== gradle.log ==="
+          cat gradle.log || true
+          echo "=== android local.properties ==="
+          cat android/local.properties || true
+          echo "=== ndk abiFilters check ==="
+          grep -n abiFilters android/app/build.gradle || true
       - name: Report
+        if: always()
         run: |
           echo "Build done"
-          ls -lh android/app/build/outputs/apk/debug/app-debug.apk || echo "APK not found (CI needs Android SDK)"
+          ls -lh android/app/build/outputs/apk/debug/app-debug.apk || echo "APK not found (check gradle.log)"
           cat dist/metadata.json
           du -sh dist
-
