@@ -7,7 +7,7 @@ public class MainActivity extends BridgeActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        // Register custom plugins
-        // registerPlugin(VideoMetadataPlugin.class);
+        // Plugins registered via Capacitor annotation:
+        // VideoMetadataPlugin, FrameSamplerPlugin
     }
 }

@@ -5,14 +5,27 @@ import type { Clip } from '../../types/clip';
 function ClipCell({ clip }: { clip: Clip }) {
   const aspect = clip.width && clip.height ? `${clip.width}×${clip.height}` : '9:16';
   const dur = clip.durationMs ? `${(clip.durationMs / 1000).toFixed(1)}s` : '';
+  const tags = (clip as unknown as { tags?: string[] })?.tags ?? [];
   return (
-    <div className="bg-surface rounded-xl overflow-hidden pressable">
-      <div className="aspect-[9/16] bg-canvas shimmer flex items-center justify-center text-muted text-xs">{aspect}</div>
+    <div className="bg-surface rounded-xl overflow-hidden pressable relative">
+      <div className="aspect-[9/16] bg-canvas shimmer flex items-center justify-center text-muted text-xs relative overflow-hidden">
+        {aspect}
+        <div className="absolute top-1 right-1 bg-canvas/80 backdrop-blur rounded-full p-1 border border-border">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#9AA4B2" strokeWidth="1.6" aria-hidden>
+            <path d="M3 7a2 2 0 0 1 2-2h4l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z" />
+          </svg>
+        </div>
+      </div>
       <div className="p-2">
         <div className="truncate-strict text-xs text-white">{clip.displayName}</div>
         <div className="flex gap-1 mt-1 flex-wrap">
           {dur && <span className="text-[10px] px-1.5 py-0.5 rounded bg-canvas text-muted">{dur}</span>}
           {clip.hasAudio === 0 && <span className="text-[10px] px-1.5 py-0.5 rounded bg-canvas text-muted">no-audio</span>}
+          {tags.slice(0, 2).map((t) => (
+            <span key={t} className="text-[10px] px-1.5 py-0.5 rounded bg-white text-canvas">
+              {t}
+            </span>
+          ))}
         </div>
       </div>
     </div>

@@ -1,5 +1,5 @@
 import { CapacitorSQLite, SQLiteConnection, SQLiteDBConnection } from '@capacitor-community/sqlite';
-import { DB_NAME, SCHEMA_V1, SCHEMA_V2_FTS } from '../types/db-schema';
+import { DB_NAME, SCHEMA_V1, SCHEMA_V2_FTS, SCHEMA_V3_TAGS } from '../types/db-schema';
 
 let sqlite: SQLiteConnection | null = null;
 let db: SQLiteDBConnection | null = null;
@@ -32,6 +32,10 @@ async function runMigrations(conn: SQLiteDBConnection): Promise<void> {
   if (current < 2) {
     await conn.execute(SCHEMA_V2_FTS);
     await conn.execute(`INSERT OR IGNORE INTO _migrations (version) VALUES (2);`);
+  }
+  if (current < 3) {
+    await conn.execute(SCHEMA_V3_TAGS);
+    await conn.execute(`INSERT OR IGNORE INTO _migrations (version) VALUES (3);`);
   }
 }
 

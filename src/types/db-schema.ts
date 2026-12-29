@@ -1,5 +1,5 @@
 export const DB_NAME = 'broll_clip_brain';
-export const DB_VERSION = 2;
+export const DB_VERSION = 3;
 
 // SQLite v1 baseline
 export const SCHEMA_V1 = `
@@ -59,4 +59,18 @@ CREATE TRIGGER IF NOT EXISTS clips_au AFTER UPDATE ON clips BEGIN
   INSERT INTO clips_fts(clips_fts, rowid, displayName, tags) VALUES('delete', old.rowid, old.displayName, '');
   INSERT INTO clips_fts(rowid, displayName, tags) VALUES (new.rowid, new.displayName, '');
 END;
+`;
+
+// PR3: creator B-roll tags + BM25 ranked search sync
+export const SCHEMA_V3_TAGS = `
+CREATE TABLE IF NOT EXISTS clip_tags (
+  clipId TEXT NOT NULL,
+  tag TEXT NOT NULL,
+  score REAL NOT NULL,
+  PRIMARY KEY (clipId, tag),
+  FOREIGN KEY (clipId) REFERENCES clips(id) ON DELETE CASCADE
+);
+
+CREATE INDEX IF NOT EXISTS idx_clip_tags_tag ON clip_tags(tag);
+CREATE INDEX IF NOT EXISTS idx_clip_tags_clip ON clip_tags(clipId);
 `;

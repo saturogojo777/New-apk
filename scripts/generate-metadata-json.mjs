@@ -12,7 +12,7 @@ const meta = {
   licenses: 'MIT/Apache-2.0/ISC/BSD-3-Clause/OFL-1.1 only — check-licenses passed',
   bundle: {
     webDir: 'dist',
-    note: 'PR2: ProcessingProgress + ResultSummary + zero-AI extractor (9:16/1:1/4:3, <5s/5-15s/>15s, FPS hasAudio bitrate brightness) + 128x72 WebP LRU200MB + FTS5 <50ms + virtualized grid'
+    note: 'PR3: Lazy EfficientNet-Lite0 int8 3.4MB Apache-2.0 CPU 4-thread 1fps max6 ≥0.35→60 B-roll tags + clip_tags + FTS5 BM25 highlight() porter unicode61 remove_diacritics 2 prefix 2 3 + TagChips counts + folder icon AddToBin + MobileCLIP-S0 opt-in placeholder'
   }
 };
 fs.mkdirSync('dist', { recursive: true });
