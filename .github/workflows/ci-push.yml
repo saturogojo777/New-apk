@@ -1,0 +1,56 @@
+name: CI Push — Build + Tests + APK
+
+on:
+  push:
+    branches: [main, 'arena/**']
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+      - name: Install deps
+        run: npm ci
+      - name: Check licenses (zero GPL)
+        run: npm run check:licenses
+      - name: Typecheck
+        run: npx tsc --noEmit
+      - name: Vitest
+        run: npm test
+      - name: Build web
+        run: npm run build
+      - name: Check bloat (<600KB)
+        run: npm run check:bloat
+      - name: Generate metadata.json
+        run: node scripts/generate-metadata-json.mjs
+      - name: Capacitor sync Android
+        run: npx cap sync android
+      - name: Assemble Debug APK (arm64-v8a)
+        working-directory: android
+        run: ./gradlew assembleDebug --stacktrace
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-debug-apk
+          path: |
+            android/app/build/outputs/apk/debug/app-debug.apk
+            dist/metadata.json
+          if-no-files-found: warn
+          retention-days: 7
+      - name: Report
+        run: |
+          echo "Build done"
+          ls -lh android/app/build/outputs/apk/debug/app-debug.apk || echo "APK not found (CI needs Android SDK)"
+          cat dist/metadata.json
+          du -sh dist
+

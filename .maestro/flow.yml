@@ -1,0 +1,16 @@
+appId: com.broll.clipbrain
+---
+- launchApp
+- assertVisible: "Search spoken"
+- tapOn: "Library"
+- assertVisible: "B-roll tags"
+- tapOn: "Bins"
+- assertVisible: "Project Bins"
+- tapOn:
+    text: ".*New Bin"
+    optional: true
+- tapOn: "Settings"
+- assertVisible: "Appearance"
+- back
+- tapOn: "Library"
+- assertVisible: "Search spoken"

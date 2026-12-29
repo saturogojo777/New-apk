@@ -9,7 +9,13 @@ const tabs = [
 
 export function AppShell() {
   const loc = useLocation();
-  const hideTabs = loc.pathname.startsWith('/tool') || loc.pathname.startsWith('/progress') || loc.pathname.startsWith('/result') || loc.pathname.startsWith('/preview') || loc.pathname.startsWith('/clip');
+  const hideTabs =
+    loc.pathname.startsWith('/tool') ||
+    loc.pathname.startsWith('/progress') ||
+    loc.pathname.startsWith('/result') ||
+    loc.pathname.startsWith('/preview') ||
+    loc.pathname.startsWith('/clip') ||
+    (loc.pathname.startsWith('/bins/') && loc.pathname.split('/').length > 2);
 
   return (
     <div className="min-h-screen bg-canvas flex flex-col">

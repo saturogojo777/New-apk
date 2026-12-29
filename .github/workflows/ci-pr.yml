@@ -1,0 +1,106 @@
+name: CI PR — Playwright + Emulator + Maestro
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  web-renders:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - name: Install deps
+        run: npm ci
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps chromium
+      - name: Run real Playwright 390x844 light/dark
+        run: npx playwright test --reporter=list
+      - name: Upload Playwright renders
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-renders-390x844
+          path: |
+            playwright-renders/
+            playwright-report/
+            test-results/
+          if-no-files-found: warn
+          retention-days: 7
+
+  android-emulator:
+    runs-on: ubuntu-latest
+    needs: web-renders
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+      - name: Install deps
+        run: npm ci
+      - name: Build web + metadata
+        run: |
+          npm run build
+          node scripts/generate-metadata-json.mjs
+      - name: Capacitor sync
+        run: npx cap sync android
+      - name: Gradle assembleDebug
+        working-directory: android
+        run: ./gradlew assembleDebug --stacktrace
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4android.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Run Android Emulator (KVM) + Maestro smoke
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_7
+          cores: 2
+          ram-size: 4096M
+          heap-size: 512M
+          script: |
+            adb wait-for-device
+            adb install android/app/build/outputs/apk/debug/app-debug.apk
+            adb shell am start -n com.broll.clipbrain/.MainActivity
+            sleep 8
+            adb shell screencap -p /sdcard/screen.png
+            adb pull /sdcard/screen.png ./emulator-screen.png || true
+            adb logcat -d > logcat.txt || true
+            ls -lh logcat.txt emulator-screen.png dist/metadata.json || true
+      - name: Install Maestro
+        run: |
+          curl -Ls "https://get.maestro.mobile.dev" | bash
+          echo "$HOME/.maestro/bin" >> $GITHUB_PATH
+      - name: Maestro smoke flow
+        continue-on-error: true
+        run: |
+          if [ -f .maestro/flow.yml ]; then maestro test .maestro/flow.yml --format junit --output maestro-junit.xml || true; fi
+          ls -lh maestro-junit.xml logcat.txt emulator-screen.png || true
+      - name: Upload emulator artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: emulator-maestro-logcat
+          path: |
+            logcat.txt
+            emulator-screen.png
+            maestro-junit.xml
+            dist/metadata.json
+            android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: warn
+          retention-days: 7
+

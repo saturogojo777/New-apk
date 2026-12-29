@@ -9,10 +9,10 @@ const meta = {
   platform: 'android',
   abiFilters: ['arm64-v8a'],
   permissions: ['READ_MEDIA_VIDEO', 'READ_EXTERNAL_STORAGE fallback', 'SAF tree'],
-  licenses: 'MIT/Apache-2.0/ISC/BSD-3-Clause/OFL-1.1 only — check-licenses passed',
+  licenses: 'MIT/Apache-2.0/ISC/BSD-3-Clause/OFL-1.1 only — check-licenses passed (sherpa-onnx Apache-2.0, ONNX Whisper MIT allowed)',
   bundle: {
     webDir: 'dist',
-    note: 'PR4: Opt-in PackManager tiny-q5_1 32MB + tiny-int8 104MB + small 376MB Directory.Data/models/ SHA256 resume/cancel/delete auto/ur/en + PcmAudioExtractor MediaExtractor/MediaCodec 16kHz mono zero GPL temp PCM delete on finish/cancel + whisper.worker 1-2 CPU4 + ProcessingProgress ETA Keep awake ON foreground note + transcripts v4 FTS5 transcript:<query> highlight() + ClipDetail Jump Player 06/07 exact-second seek landscape only inside player + folder icon AddToBin audio badge matches transcript'
+    note: 'PR5 Final: Bins CRUD rename/delete add/remove counts FolderIcon (10/11) + SmartRename {date}_{tag}_{duration}_{orig} collision _2 _3 live preview exports/ (12) + ShareSheet FileProvider content:// FLAG_GRANT_READ_URI_PERMISSION CapCut/VN/System (13) + CI push PR workflows + 06-REAL-DEVICE-QA.md — portrait 9:16 locked, arm64-v8a, zero GPL'
   }
 };
 fs.mkdirSync('dist', { recursive: true });

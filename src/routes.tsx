@@ -3,6 +3,7 @@ import { AppShell } from './components/layout/AppShell';
 import { ErrorBoundary } from './components/layout/ErrorBoundary';
 import { LibraryPage } from './pages/LibraryPage';
 import { BinsPage } from './pages/BinsPage';
+import { BinDetailPage } from './pages/BinDetailPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { ClipDetailPage } from './pages/ClipDetailPage';
 import { ProcessingProgressPage } from './components/tool/ProcessingProgressPage';
@@ -30,6 +31,14 @@ export const router = createBrowserRouter([
         element: (
           <ErrorBoundary>
             <BinsPage />
+          </ErrorBoundary>
+        )
+      },
+      {
+        path: 'bins/:binId',
+        element: (
+          <ErrorBoundary>
+            <BinDetailPage />
           </ErrorBoundary>
         )
       },
