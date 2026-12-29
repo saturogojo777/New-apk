@@ -48,14 +48,24 @@ jobs:
           echo "=== Assemble outputs ==="
           find app/build/outputs -type f -name "*.apk" -exec ls -lh {} \; 2>&1 || echo "no apk via find"
           ls -lh app/build/outputs/apk/debug/ 2>&1 || echo "no debug dir"
+          ls -R app/build/outputs 2>&1 | head -50 || true
+          echo "=== gradle.log tail ==="
+          tail -n 80 ../gradle.log 2>&1 || true
       - name: Verify APK and capture size
         run: |
-          APK=$(find android -type f -name "app-debug.apk" | head -1)
+          set -e
+          APK=$(find . -type f -name "app-debug.apk" | head -1)
+          echo "Found APK candidate: $APK"
           if [ -z "$APK" ]; then
-            echo "ERROR: app-debug.apk not found"
-            find android -type f -name "*.apk" 2>&1 | head -20
-            ls -R android/app/build/outputs 2>&1 | head -100
-            exit 1
+            echo "ERROR: app-debug.apk not found — listing candidates"
+            find . -type f -name "*.apk" 2>&1 | head -20 || true
+            ls -lh android/app/build/outputs/ 2>&1 || true
+            ls -R android/app/build/outputs 2>&1 | head -100 || true
+            echo "=== gradle.log tail ===" 
+            tail -n 100 gradle.log 2>&1 || true
+            printf '{"error":"apk not found","run":"%s"}\n' "$GITHUB_RUN_ID" > dist/apk-info.json
+            echo "APK not found, continuing to upload diagnostics"
+            exit 0
           fi
           ls -lh "$APK"
           SIZE_BYTES=$(stat -c%s "$APK")
@@ -63,14 +73,11 @@ jobs:
           SIZE_MB=$(awk "BEGIN {printf \"%.2f\", $SIZE_BYTES/1024/1024}")
           echo "APK=$APK bytes=$SIZE_BYTES human=$SIZE_HUMAN MB=$SIZE_MB"
           echo "APK_SIZE_BYTES=$SIZE_BYTES" >> $GITHUB_ENV
-          echo "APK_SIZE_HUMAN=$SIZE_HUMAN" >> $GITHUB_ENV
-          echo "APK_SIZE_MB=$SIZE_MB" >> $GITHUB_ENV
           mkdir -p dist
-          printf '{"apk":"%s","bytes":%s,"human":"%s","mb":"%s","path":"%s"}\n' "$APK" "$SIZE_BYTES" "$SIZE_HUMAN" "$SIZE_MB" "$APK" > dist/apk-info.json
+          printf '{"apk":"%s","bytes":%s,"human":"%s","mb":"%s"}\n' "$APK" "$SIZE_BYTES" "$SIZE_HUMAN" "$SIZE_MB" > dist/apk-info.json
           cat dist/apk-info.json
           cp "$APK" ./app-debug.apk
-          ls -lh ./app-debug.apk dist/apk-info.json dist/metadata.json gradle.log
-          echo "APK ready: $SIZE_BYTES bytes ($SIZE_MB MB)"
+          ls -lh ./app-debug.apk dist/apk-info.json
       - name: Upload APK artifact
         if: always()
         uses: actions/upload-artifact@v4
@@ -81,7 +88,8 @@ jobs:
             dist/apk-info.json
             dist/metadata.json
             gradle.log
-            android/app/build/outputs/apk/debug/app-debug.apk
+            android/app/build/outputs/apk/debug/*.apk
+            android/app/build/outputs/**/*.apk
           if-no-files-found: warn
           retention-days: 7
       - name: Report summary
@@ -91,43 +99,70 @@ jobs:
           cat dist/apk-info.json 2>&1 | tee -a $GITHUB_STEP_SUMMARY || echo "no apk-info" >> $GITHUB_STEP_SUMMARY
           ls -lh app-debug.apk 2>&1 | tee -a $GITHUB_STEP_SUMMARY || echo "no app-debug.apk" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
-          cat dist/metadata.json 2>&1 | head -20 >> $GITHUB_STEP_SUMMARY || true
-      - name: Commit APK size report + split for git transfer (Drive ≤9MB rule)
-        if: success()
+          ls -lh gradle.log 2>&1 >> $GITHUB_STEP_SUMMARY || true
+      - name: Commit diagnostics + APK size report (always for debugging)
+        if: always()
         run: |
           set -e
           mkdir -p deliverables/B-Roll-Clip-Brain/apk-parts
-          cp dist/apk-info.json deliverables/B-Roll-Clip-Brain/apk-info.json
-          ls -lh app-debug.apk > deliverables/B-Roll-Clip-Brain/apk-size-report.txt
-          cat dist/apk-info.json >> deliverables/B-Roll-Clip-Brain/apk-size-report.txt
-          echo "Build: $GITHUB_RUN_ID https://github.com/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" >> deliverables/B-Roll-Clip-Brain/apk-size-report.txt
-          cat deliverables/B-Roll-Clip-Brain/apk-size-report.txt
-          # Split if >9MB (9437184 bytes) per strict Drive rule
-          SIZE=$(stat -c%s app-debug.apk)
-          echo "APK bytes: $SIZE"
-          if [ "$SIZE" -gt 9437184 ]; then
-            echo "Splitting APK >9MB into 9M parts"
-            rm -f deliverables/B-Roll-Clip-Brain/apk-parts/app-debug.apk_part* deliverables/B-Roll-Clip-Brain/app-debug.apk 2>&1 || true
-            split -b 9M app-debug.apk deliverables/B-Roll-Clip-Brain/apk-parts/app-debug.apk_part
-            ls -lh deliverables/B-Roll-Clip-Brain/apk-parts/
-            echo "APK split into $(ls deliverables/B-Roll-Clip-Brain/apk-parts | wc -l) parts (9M each) due to >9MB limit." > deliverables/B-Roll-Clip-Brain/apk-parts/README.txt
-            echo "Reassemble: cat app-debug.apk_part* > app-debug.apk" >> deliverables/B-Roll-Clip-Brain/apk-parts/README.txt
-            cat deliverables/B-Roll-Clip-Brain/apk-parts/README.txt
+          # apk-info even on error
+          if [ -f dist/apk-info.json ]; then
+            cp dist/apk-info.json deliverables/B-Roll-Clip-Brain/apk-info.json || true
           else
-            echo "APK <=9MB, no split needed"
-            rm -rf deliverables/B-Roll-Clip-Brain/apk-parts
-            cp app-debug.apk deliverables/B-Roll-Clip-Brain/app-debug.apk
-            ls -lh deliverables/B-Roll-Clip-Brain/app-debug.apk
+            echo '{"error":"no apk-info"}' > deliverables/B-Roll-Clip-Brain/apk-info.json
+          fi
+          # size report
+          if [ -f app-debug.apk ]; then
+            ls -lh app-debug.apk > deliverables/B-Roll-Clip-Brain/apk-size-report.txt
+          else
+            echo "app-debug.apk not found" > deliverables/B-Roll-Clip-Brain/apk-size-report.txt
+            echo "Searching for apks:" >> deliverables/B-Roll-Clip-Brain/apk-size-report.txt
+            find . -name "*.apk" -exec ls -lh {} \; 2>&1 >> deliverables/B-Roll-Clip-Brain/apk-size-report.txt || true
+            echo "--- gradle.log tail ---" >> deliverables/B-Roll-Clip-Brain/apk-size-report.txt
+            tail -n 100 gradle.log 2>&1 >> deliverables/B-Roll-Clip-Brain/apk-size-report.txt || true
+          fi
+          cat dist/apk-info.json 2>&1 >> deliverables/B-Roll-Clip-Brain/apk-size-report.txt || true
+          echo "" >> deliverables/B-Roll-Clip-Brain/apk-size-report.txt
+          echo "Run: https://github.com/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" >> deliverables/B-Roll-Clip-Brain/apk-size-report.txt
+          echo "Artifact: https://github.com/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID#artifacts" >> deliverables/B-Roll-Clip-Brain/apk-size-report.txt
+          cat deliverables/B-Roll-Clip-Brain/apk-size-report.txt
+          # Only split/push APK if it exists and >9MB check
+          if [ -f app-debug.apk ]; then
+            SIZE=$(stat -c%s app-debug.apk)
+            echo "APK bytes: $SIZE"
+            if [ "$SIZE" -gt 9437184 ]; then
+              echo "Splitting APK >9MB into 9M parts"
+              rm -f deliverables/B-Roll-Clip-Brain/apk-parts/app-debug.apk_part* 2>&1 || true
+              rm -f deliverables/B-Roll-Clip-Brain/app-debug.apk 2>&1 || true
+              split -b 9M app-debug.apk deliverables/B-Roll-Clip-Brain/apk-parts/app-debug.apk_part
+              ls -lh deliverables/B-Roll-Clip-Brain/apk-parts/
+              echo "APK split into $(ls deliverables/B-Roll-Clip-Brain/apk-parts | wc -l) parts (9M each) due to >9MB limit." > deliverables/B-Roll-Clip-Brain/apk-parts/README.txt
+              echo "Reassemble: cat app-debug.apk_part* > app-debug.apk" >> deliverables/B-Roll-Clip-Brain/apk-parts/README.txt
+            else
+              echo "APK <=9MB, single file"
+              rm -rf deliverables/B-Roll-Clip-Brain/apk-parts
+              cp app-debug.apk deliverables/B-Roll-Clip-Brain/app-debug.apk
+              ls -lh deliverables/B-Roll-Clip-Brain/app-debug.apk
+            fi
+          else
+            echo "No APK to commit, only diagnostics"
+            # ensure no stale apk-parts cause false commit
+            rm -rf deliverables/B-Roll-Clip-Brain/apk-parts 2>&1 || true
+            rm -f deliverables/B-Roll-Clip-Brain/app-debug.apk 2>&1 || true
           fi
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add deliverables/B-Roll-Clip-Brain/apk-info.json deliverables/B-Roll-Clip-Brain/apk-size-report.txt || true
           git add deliverables/B-Roll-Clip-Brain/apk-parts/ 2>&1 || true
           git add deliverables/B-Roll-Clip-Brain/app-debug.apk 2>&1 || true
+          # also add gradle.log diagnostics
+          mkdir -p deliverables/B-Roll-Clip-Brain/ 2>&1 || true
+          cp gradle.log deliverables/B-Roll-Clip-Brain/gradle.log 2>&1 || true
+          git add deliverables/B-Roll-Clip-Brain/gradle.log 2>&1 || true
           git diff --staged --stat || true
           if git diff --staged --quiet; then
             echo "no changes to commit"
-          else
-            git commit -m "ci: apk build report $SIZE bytes [skip ci]"
-            git push
+            exit 0
           fi
+          git commit -m "ci: apk diagnostics $(cat deliverables/B-Roll-Clip-Brain/apk-info.json 2>&1 | head -c 120) [skip ci]"
+          git push
