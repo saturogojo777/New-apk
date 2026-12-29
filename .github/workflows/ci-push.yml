@@ -7,6 +7,7 @@ on:
 
 jobs:
   build:
+    if: "!contains(github.event.head_commit.message, 'skip ci')"
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -39,36 +40,94 @@ jobs:
         run: |
           echo "sdk.dir=$ANDROID_HOME" > android/local.properties
           cat android/local.properties
-          ls -lh android/local.properties
       - name: Assemble Debug APK (arm64-v8a)
         working-directory: android
         run: |
           chmod +x ./gradlew
-          ./gradlew assembleDebug --stacktrace --info 2>&1 | tee ../gradle.log
+          ./gradlew assembleDebug --stacktrace 2>&1 | tee ../gradle.log
+          echo "=== Assemble outputs ==="
+          find app/build/outputs -type f -name "*.apk" -exec ls -lh {} \; 2>&1 || echo "no apk via find"
+          ls -lh app/build/outputs/apk/debug/ 2>&1 || echo "no debug dir"
+      - name: Verify APK and capture size
+        run: |
+          APK=$(find android -type f -name "app-debug.apk" | head -1)
+          if [ -z "$APK" ]; then
+            echo "ERROR: app-debug.apk not found"
+            find android -type f -name "*.apk" 2>&1 | head -20
+            ls -R android/app/build/outputs 2>&1 | head -100
+            exit 1
+          fi
+          ls -lh "$APK"
+          SIZE_BYTES=$(stat -c%s "$APK")
+          SIZE_HUMAN=$(du -h "$APK" | cut -f1)
+          SIZE_MB=$(awk "BEGIN {printf \"%.2f\", $SIZE_BYTES/1024/1024}")
+          echo "APK=$APK bytes=$SIZE_BYTES human=$SIZE_HUMAN MB=$SIZE_MB"
+          echo "APK_SIZE_BYTES=$SIZE_BYTES" >> $GITHUB_ENV
+          echo "APK_SIZE_HUMAN=$SIZE_HUMAN" >> $GITHUB_ENV
+          echo "APK_SIZE_MB=$SIZE_MB" >> $GITHUB_ENV
+          mkdir -p dist
+          printf '{"apk":"%s","bytes":%s,"human":"%s","mb":"%s","path":"%s"}\n' "$APK" "$SIZE_BYTES" "$SIZE_HUMAN" "$SIZE_MB" "$APK" > dist/apk-info.json
+          cat dist/apk-info.json
+          cp "$APK" ./app-debug.apk
+          ls -lh ./app-debug.apk dist/apk-info.json dist/metadata.json gradle.log
+          echo "APK ready: $SIZE_BYTES bytes ($SIZE_MB MB)"
       - name: Upload APK artifact
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: app-debug-apk
           path: |
-            android/app/build/outputs/apk/debug/app-debug.apk
+            app-debug.apk
+            dist/apk-info.json
             dist/metadata.json
             gradle.log
+            android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: warn
           retention-days: 7
-      - name: Show gradle log on failure
-        if: failure()
-        run: |
-          echo "=== gradle.log ==="
-          cat gradle.log || true
-          echo "=== android local.properties ==="
-          cat android/local.properties || true
-          echo "=== ndk abiFilters check ==="
-          grep -n abiFilters android/app/build.gradle || true
-      - name: Report
+      - name: Report summary
         if: always()
         run: |
-          echo "Build done"
-          ls -lh android/app/build/outputs/apk/debug/app-debug.apk || echo "APK not found (check gradle.log)"
-          cat dist/metadata.json
-          du -sh dist
+          echo "## Build Report" >> $GITHUB_STEP_SUMMARY
+          cat dist/apk-info.json 2>&1 | tee -a $GITHUB_STEP_SUMMARY || echo "no apk-info" >> $GITHUB_STEP_SUMMARY
+          ls -lh app-debug.apk 2>&1 | tee -a $GITHUB_STEP_SUMMARY || echo "no app-debug.apk" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          cat dist/metadata.json 2>&1 | head -20 >> $GITHUB_STEP_SUMMARY || true
+      - name: Commit APK size report + split for git transfer (Drive ≤9MB rule)
+        if: success()
+        run: |
+          set -e
+          mkdir -p deliverables/B-Roll-Clip-Brain/apk-parts
+          cp dist/apk-info.json deliverables/B-Roll-Clip-Brain/apk-info.json
+          ls -lh app-debug.apk > deliverables/B-Roll-Clip-Brain/apk-size-report.txt
+          cat dist/apk-info.json >> deliverables/B-Roll-Clip-Brain/apk-size-report.txt
+          echo "Build: $GITHUB_RUN_ID https://github.com/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" >> deliverables/B-Roll-Clip-Brain/apk-size-report.txt
+          cat deliverables/B-Roll-Clip-Brain/apk-size-report.txt
+          # Split if >9MB (9437184 bytes) per strict Drive rule
+          SIZE=$(stat -c%s app-debug.apk)
+          echo "APK bytes: $SIZE"
+          if [ "$SIZE" -gt 9437184 ]; then
+            echo "Splitting APK >9MB into 9M parts"
+            rm -f deliverables/B-Roll-Clip-Brain/apk-parts/app-debug.apk_part* deliverables/B-Roll-Clip-Brain/app-debug.apk 2>&1 || true
+            split -b 9M app-debug.apk deliverables/B-Roll-Clip-Brain/apk-parts/app-debug.apk_part
+            ls -lh deliverables/B-Roll-Clip-Brain/apk-parts/
+            echo "APK split into $(ls deliverables/B-Roll-Clip-Brain/apk-parts | wc -l) parts (9M each) due to >9MB limit." > deliverables/B-Roll-Clip-Brain/apk-parts/README.txt
+            echo "Reassemble: cat app-debug.apk_part* > app-debug.apk" >> deliverables/B-Roll-Clip-Brain/apk-parts/README.txt
+            cat deliverables/B-Roll-Clip-Brain/apk-parts/README.txt
+          else
+            echo "APK <=9MB, no split needed"
+            rm -rf deliverables/B-Roll-Clip-Brain/apk-parts
+            cp app-debug.apk deliverables/B-Roll-Clip-Brain/app-debug.apk
+            ls -lh deliverables/B-Roll-Clip-Brain/app-debug.apk
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add deliverables/B-Roll-Clip-Brain/apk-info.json deliverables/B-Roll-Clip-Brain/apk-size-report.txt || true
+          git add deliverables/B-Roll-Clip-Brain/apk-parts/ 2>&1 || true
+          git add deliverables/B-Roll-Clip-Brain/app-debug.apk 2>&1 || true
+          git diff --staged --stat || true
+          if git diff --staged --quiet; then
+            echo "no changes to commit"
+          else
+            git commit -m "ci: apk build report $SIZE bytes [skip ci]"
+            git push
+          fi
