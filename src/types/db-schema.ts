@@ -1,7 +1,7 @@
 export const DB_NAME = 'broll_clip_brain';
-export const DB_VERSION = 1;
+export const DB_VERSION = 2;
 
-// SQLite v1 schema — matches 00-RESEARCH-VERDICT.md spec
+// SQLite v1 baseline
 export const SCHEMA_V1 = `
 CREATE TABLE IF NOT EXISTS clips (
   id TEXT PRIMARY KEY,
@@ -32,7 +32,31 @@ CREATE TABLE IF NOT EXISTS bin_clips (
   addedAt INTEGER NOT NULL,
   PRIMARY KEY (binId, clipId)
 );
+`;
 
--- FTS5 external-content for fast ranked search (PR2+ will add triggers)
--- Keep in v1 as no-op placeholder; full FTS will land in PR2 migration
+// PR2: FTS5 external-content + triggers for <50ms filtering
+export const SCHEMA_V2_FTS = `
+-- FTS5 virtual table indexing displayName + aspect/duration tags
+CREATE VIRTUAL TABLE IF NOT EXISTS clips_fts USING fts5(
+  displayName,
+  tags,
+  content='clips',
+  content_rowid='rowid',
+  tokenize='porter unicode61 "remove_diacritics 2"',
+  prefix='2 3'
+);
+
+-- Triggers keep FTS in sync (never let FTS store its own copy)
+CREATE TRIGGER IF NOT EXISTS clips_ai AFTER INSERT ON clips BEGIN
+  INSERT INTO clips_fts(rowid, displayName, tags) VALUES (new.rowid, new.displayName, '');
+END;
+
+CREATE TRIGGER IF NOT EXISTS clips_ad AFTER DELETE ON clips BEGIN
+  INSERT INTO clips_fts(clips_fts, rowid, displayName, tags) VALUES('delete', old.rowid, old.displayName, '');
+END;
+
+CREATE TRIGGER IF NOT EXISTS clips_au AFTER UPDATE ON clips BEGIN
+  INSERT INTO clips_fts(clips_fts, rowid, displayName, tags) VALUES('delete', old.rowid, old.displayName, '');
+  INSERT INTO clips_fts(rowid, displayName, tags) VALUES (new.rowid, new.displayName, '');
+END;
 `;

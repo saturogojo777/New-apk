@@ -12,7 +12,7 @@ const meta = {
   licenses: 'MIT/Apache-2.0/ISC/BSD-3-Clause/OFL-1.1 only — check-licenses passed',
   bundle: {
     webDir: 'dist',
-    note: 'PR1 shell only — no vision/STT models bundled'
+    note: 'PR2: ProcessingProgress + ResultSummary + zero-AI extractor (9:16/1:1/4:3, <5s/5-15s/>15s, FPS hasAudio bitrate brightness) + 128x72 WebP LRU200MB + FTS5 <50ms + virtualized grid'
   }
 };
 fs.mkdirSync('dist', { recursive: true });

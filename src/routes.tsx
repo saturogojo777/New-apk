@@ -4,6 +4,8 @@ import { ErrorBoundary } from './components/layout/ErrorBoundary';
 import { LibraryPage } from './pages/LibraryPage';
 import { BinsPage } from './pages/BinsPage';
 import { SettingsPage } from './pages/SettingsPage';
+import { ProcessingProgressPage } from './components/tool/ProcessingProgressPage';
+import { ResultSummaryPage } from './components/tool/ResultSummaryPage';
 
 export const router = createBrowserRouter([
   {
@@ -39,5 +41,33 @@ export const router = createBrowserRouter([
         )
       }
     ]
+  },
+  {
+    path: '/progress',
+    element: (
+      <ErrorBoundary>
+        <ProcessingProgressPage
+          steps={[
+            { label: 'Scan', done: true, active: false },
+            { label: 'Extract', done: false, active: true },
+            { label: 'Thumb', done: false, active: false },
+            { label: 'Index', done: false, active: false }
+          ]}
+          percent={34}
+          eta="1:42"
+          completedSteps={2}
+          keepAwake
+          onCancel={() => window.history.back()}
+        />
+      </ErrorBoundary>
+    )
+  },
+  {
+    path: '/result',
+    element: (
+      <ErrorBoundary>
+        <ResultSummaryPage />
+      </ErrorBoundary>
+    )
   }
 ]);

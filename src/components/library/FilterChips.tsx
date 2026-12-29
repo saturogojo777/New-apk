@@ -1,4 +1,4 @@
-const chips = ['All', '9:16', '16:9', '1:1', '<5s', '5–15s', 'no-audio', 'night', 'bright'] as const;
+const chips = ['All', '9:16', '16:9', '<5s', 'no-audio', 'night', 'bright'] as const;
 
 export function FilterChips({ active, onToggle }: { active: string[]; onToggle: (c: string) => void }) {
   return (

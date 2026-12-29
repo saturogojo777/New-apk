@@ -1,5 +1,5 @@
 import { CapacitorSQLite, SQLiteConnection, SQLiteDBConnection } from '@capacitor-community/sqlite';
-import { DB_NAME, SCHEMA_V1 } from '../types/db-schema';
+import { DB_NAME, SCHEMA_V1, SCHEMA_V2_FTS } from '../types/db-schema';
 
 let sqlite: SQLiteConnection | null = null;
 let db: SQLiteDBConnection | null = null;
@@ -22,14 +22,16 @@ export async function openDatabase(): Promise<SQLiteDBConnection> {
 }
 
 async function runMigrations(conn: SQLiteDBConnection): Promise<void> {
-  // v1: baseline clips/bins/bin_clips
   await conn.execute(SCHEMA_V1);
-  // Track version in a simple kv table
   await conn.execute(`CREATE TABLE IF NOT EXISTS _migrations (version INTEGER PRIMARY KEY);`);
   const res = await conn.query(`SELECT version FROM _migrations ORDER BY version DESC LIMIT 1;`);
   const current = res.values && res.values.length > 0 ? (res.values[0].version as number) : 0;
   if (current < 1) {
     await conn.execute(`INSERT OR IGNORE INTO _migrations (version) VALUES (1);`);
+  }
+  if (current < 2) {
+    await conn.execute(SCHEMA_V2_FTS);
+    await conn.execute(`INSERT OR IGNORE INTO _migrations (version) VALUES (2);`);
   }
 }
 
