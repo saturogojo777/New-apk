@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="splash_background">#FFFFFF</color>
+    <color name="splash_background_night">#14161A</color>
+    <color name="canvas_dark">#14161A</color>
+    <color name="surface_dark">#1C2230</color>
+</resources>

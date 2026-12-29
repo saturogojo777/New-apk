@@ -1,0 +1,9 @@
+node_modules
+dist
+.android
+playwright-renders
+playwright-report
+test-results
+.cache
+.parcel-cache
+.output

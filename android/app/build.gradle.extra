@@ -1,0 +1,12 @@
+// Add to android/app/build.gradle android { defaultConfig { ndk { abiFilters 'arm64-v8a' } } }
+// This file documents the required abiFilters per PR1 spec
+// In PR1 we enforce arm64-v8a only to keep APK lean ~18–25 MB and respect check-bloat
+
+// Example snippet to apply:
+// android {
+//   defaultConfig {
+//     ndk {
+//       abiFilters 'arm64-v8a'
+//     }
+//   }
+// }
