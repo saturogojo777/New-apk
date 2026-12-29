@@ -12,7 +12,7 @@ const meta = {
   licenses: 'MIT/Apache-2.0/ISC/BSD-3-Clause/OFL-1.1 only — check-licenses passed',
   bundle: {
     webDir: 'dist',
-    note: 'PR3: Lazy EfficientNet-Lite0 int8 3.4MB Apache-2.0 CPU 4-thread 1fps max6 ≥0.35→60 B-roll tags + clip_tags + FTS5 BM25 highlight() porter unicode61 remove_diacritics 2 prefix 2 3 + TagChips counts + folder icon AddToBin + MobileCLIP-S0 opt-in placeholder'
+    note: 'PR4: Opt-in PackManager tiny-q5_1 32MB + tiny-int8 104MB + small 376MB Directory.Data/models/ SHA256 resume/cancel/delete auto/ur/en + PcmAudioExtractor MediaExtractor/MediaCodec 16kHz mono zero GPL temp PCM delete on finish/cancel + whisper.worker 1-2 CPU4 + ProcessingProgress ETA Keep awake ON foreground note + transcripts v4 FTS5 transcript:<query> highlight() + ClipDetail Jump Player 06/07 exact-second seek landscape only inside player + folder icon AddToBin audio badge matches transcript'
   }
 };
 fs.mkdirSync('dist', { recursive: true });

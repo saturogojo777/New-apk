@@ -47,7 +47,7 @@ export function ProcessingProgressPage({ title = 'Processing 3/12', steps, perce
           </div>
         </div>
 
-        {/* Percent + ETA */}
+        {/* Percent + ETA — sub-stage progress */}
         <div className="bg-surface rounded-2xl p-4 border border-border">
           <div className="flex items-center justify-between">
             <span className="text-white font-semibold">{percent}%</span>
@@ -56,20 +56,21 @@ export function ProcessingProgressPage({ title = 'Processing 3/12', steps, perce
           <div className="h-2 bg-canvas rounded-full mt-2 overflow-hidden">
             <div className="h-2 bg-white rounded-full transition-all duration-300" style={{ width: `${percent}%` }} />
           </div>
-          <div className="text-muted text-[11px] mt-2">{steps.find((s) => s.active)?.label ?? 'Merging…'}</div>
+          <div className="text-muted text-[11px] mt-2">{steps.find((s) => s.active)?.label ?? 'Merging…'} • sub-stage visible</div>
         </div>
 
         {keepAwake && (
           <div className="flex items-center gap-2 bg-surface border border-border rounded-full px-3 py-2 self-start">
             <span className="w-2 h-2 rounded-full bg-green-400 animate-pulse" />
-            <span className="text-muted text-xs">Keep awake: ON</span>
+            <span className="text-muted text-xs">Keep awake: ON • foreground notification</span>
           </div>
         )}
 
-        {/* Detail */}
+        {/* Detail — PR4 sub-stage progress */}
         <div className="bg-surface rounded-2xl p-4 border border-border">
-          <div className="text-muted text-xs">Decoding 12/45 — chai</div>
-          <div className="text-white text-sm mt-1">100/batch • 1–2 Workers</div>
+          <div className="text-muted text-xs">Sub-stage: Extract PCM 16kHz mono → STT</div>
+          <div className="text-white text-sm mt-1">Decoding 12/45 — chai • whisper 1–2 workers CPU 4-thread</div>
+          <div className="text-muted text-[11px] mt-1">Foreground notification active • Cancel kills worker + deletes temp PCM in cache/pcm/</div>
         </div>
 
         <div className="mt-auto flex gap-2">
@@ -81,7 +82,7 @@ export function ProcessingProgressPage({ title = 'Processing 3/12', steps, perce
           </button>
         </div>
 
-        <div className="text-muted text-[11px] text-center">Power-save auto-pauses at &lt;20%</div>
+        <div className="text-muted text-[11px] text-center">Power-save auto-pauses at &lt;20% • PCM zero GPL MediaExtractor→MediaCodec • whisper.worker 1–2</div>
       </div>
     </div>
   );

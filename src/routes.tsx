@@ -4,6 +4,7 @@ import { ErrorBoundary } from './components/layout/ErrorBoundary';
 import { LibraryPage } from './pages/LibraryPage';
 import { BinsPage } from './pages/BinsPage';
 import { SettingsPage } from './pages/SettingsPage';
+import { ClipDetailPage } from './pages/ClipDetailPage';
 import { ProcessingProgressPage } from './components/tool/ProcessingProgressPage';
 import { ResultSummaryPage } from './components/tool/ResultSummaryPage';
 
@@ -37,6 +38,14 @@ export const router = createBrowserRouter([
         element: (
           <ErrorBoundary>
             <SettingsPage />
+          </ErrorBoundary>
+        )
+      },
+      {
+        path: 'clip/:id',
+        element: (
+          <ErrorBoundary>
+            <ClipDetailPage />
           </ErrorBoundary>
         )
       }

@@ -1,5 +1,5 @@
 export const DB_NAME = 'broll_clip_brain';
-export const DB_VERSION = 3;
+export const DB_VERSION = 4;
 
 // SQLite v1 baseline
 export const SCHEMA_V1 = `
@@ -73,4 +73,38 @@ CREATE TABLE IF NOT EXISTS clip_tags (
 
 CREATE INDEX IF NOT EXISTS idx_clip_tags_tag ON clip_tags(tag);
 CREATE INDEX IF NOT EXISTS idx_clip_tags_clip ON clip_tags(clipId);
+`;
+
+// PR4: transcripts with timestamp + FTS5 for transcript:<query>
+export const SCHEMA_V4_TRANSCRIPTS = `
+CREATE TABLE IF NOT EXISTS transcripts (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  clipId TEXT NOT NULL,
+  startMs INTEGER NOT NULL,
+  endMs INTEGER NOT NULL,
+  text TEXT NOT NULL,
+  lang TEXT,
+  FOREIGN KEY (clipId) REFERENCES clips(id) ON DELETE CASCADE
+);
+CREATE INDEX IF NOT EXISTS idx_transcripts_clip ON transcripts(clipId);
+CREATE INDEX IF NOT EXISTS idx_transcripts_start ON transcripts(startMs);
+
+CREATE VIRTUAL TABLE IF NOT EXISTS transcript_fts USING fts5(
+  text,
+  content='transcripts',
+  content_rowid='rowid',
+  tokenize='porter unicode61 "remove_diacritics 2"',
+  prefix='2 3'
+);
+
+CREATE TRIGGER IF NOT EXISTS transcripts_ai AFTER INSERT ON transcripts BEGIN
+  INSERT INTO transcript_fts(rowid, text) VALUES (new.rowid, new.text);
+END;
+CREATE TRIGGER IF NOT EXISTS transcripts_ad AFTER DELETE ON transcripts BEGIN
+  INSERT INTO transcript_fts(transcript_fts, rowid, text) VALUES('delete', old.rowid, old.text);
+END;
+CREATE TRIGGER IF NOT EXISTS transcripts_au AFTER UPDATE ON transcripts BEGIN
+  INSERT INTO transcript_fts(transcript_fts, rowid, text) VALUES('delete', old.rowid, old.text);
+  INSERT INTO transcript_fts(rowid, text) VALUES (new.rowid, new.text);
+END;
 `;

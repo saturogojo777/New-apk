@@ -8,6 +8,6 @@ public class MainActivity extends BridgeActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         // Plugins registered via Capacitor annotation:
-        // VideoMetadataPlugin, FrameSamplerPlugin
+        // VideoMetadataPlugin, FrameSamplerPlugin, PcmAudioExtractorPlugin
     }
 }
