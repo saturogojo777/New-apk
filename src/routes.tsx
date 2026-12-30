@@ -6,6 +6,7 @@ import { BinsPage } from './pages/BinsPage';
 import { BinDetailPage } from './pages/BinDetailPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { ClipDetailPage } from './pages/ClipDetailPage';
+import { DesignPage } from './pages/DesignPage';
 import { ProcessingProgressPage } from './components/tool/ProcessingProgressPage';
 import { ResultSummaryPage } from './components/tool/ResultSummaryPage';
 
@@ -55,6 +56,14 @@ export const router = createBrowserRouter([
         element: (
           <ErrorBoundary>
             <ClipDetailPage />
+          </ErrorBoundary>
+        )
+      },
+      {
+        path: 'design',
+        element: (
+          <ErrorBoundary>
+            <DesignPage />
           </ErrorBoundary>
         )
       }
