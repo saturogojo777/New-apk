@@ -1,8 +1,8 @@
--rw-r--r-- 1 runner runner 11M Dec 30 16:45 app-debug.apk
-{"apk":"./android/app/build/outputs/apk/debug/app-debug.apk","bytes":10838617,"human":"11M","mb":"10.34"}
+-rw-r--r-- 1 runner runner 11M Dec 30 16:49 app-debug.apk
+{"apk":"./android/app/build/outputs/apk/debug/app-debug.apk","bytes":10841205,"human":"11M","mb":"10.34"}
 
--rw-r--r-- 1 runner runner 11M Dec 30 16:45 ./app-debug.apk
--rw-r--r-- 1 runner runner 11M Dec 30 16:45 ./android/app/build/outputs/apk/debug/app-debug.apk
+-rw-r--r-- 1 runner runner 11M Dec 30 16:49 ./app-debug.apk
+-rw-r--r-- 1 runner runner 11M Dec 30 16:49 ./android/app/build/outputs/apk/debug/app-debug.apk
 --- gradle.log tail 150 ---
 > Task :capacitor-splash-screen:packageDebugAssets
 > Task :capacitor-status-bar:mergeDebugShaders
@@ -31,7 +31,6 @@ w: file:///home/runner/work/New-apk/New-apk/node_modules/@capacitor/filesystem/a
 w: file:///home/runner/work/New-apk/New-apk/node_modules/@capacitor/filesystem/android/src/main/kotlin/com/capacitorjs/plugins/filesystem/LegacyFilesystemImplementation.kt:143:25 Unnecessary non-null assertion (!!) on a non-null receiver of type Boolean
 w: file:///home/runner/work/New-apk/New-apk/node_modules/@capacitor/filesystem/android/src/main/kotlin/com/capacitorjs/plugins/filesystem/LegacyFilesystemImplementation.kt:152:21 Unnecessary non-null assertion (!!) on a non-null receiver of type Boolean
 
-> Task :app:mergeExtDexDebug
 > Task :capacitor-filesystem:compileDebugJavaWithJavac NO-SOURCE
 > Task :capacitor-filesystem:bundleLibCompileToJarDebug
 > Task :capacitor-filesystem:bundleLibRuntimeToJarDebug
@@ -66,13 +65,14 @@ w: file:///home/runner/work/New-apk/New-apk/node_modules/@capacitor/filesystem/a
 > Task :capacitor-status-bar:mergeDebugJniLibFolders
 > Task :capacitor-status-bar:mergeDebugNativeLibs NO-SOURCE
 > Task :capacitor-status-bar:copyDebugJniLibsProjectOnly
-> Task :app:mergeLibDexDebug
+> Task :app:mergeExtDexDebug
 > Task :app:mergeDebugNativeLibs
 > Task :app:validateSigningDebug
 > Task :app:writeDebugAppMetadata
 > Task :app:writeDebugSigningConfigVersions
 > Task :capacitor-android:stripDebugDebugSymbols NO-SOURCE
 > Task :capacitor-android:copyDebugJniLibsProjectAndLocalJars
+> Task :app:mergeLibDexDebug
 
 > Task :app:stripDebugDebugSymbols
 Unable to strip the following libraries, packaging them as they are: libsqlcipher.so.
@@ -86,37 +86,37 @@ Unable to strip the following libraries, packaging them as they are: libsqlciphe
 > Task :capacitor-community-sqlite:stripDebugDebugSymbols NO-SOURCE
 > Task :capacitor-android:mergeDebugJavaResource
 > Task :capacitor-community-sqlite:copyDebugJniLibsProjectAndLocalJars
-> Task :capacitor-community-sqlite:extractDebugAnnotations
 > Task :capacitor-android:syncDebugLibJars
 > Task :capacitor-android:bundleDebugAar
 > Task :capacitor-android:assembleDebug
+> Task :capacitor-community-sqlite:extractDebugAnnotations
 > Task :capacitor-community-sqlite:extractDeepLinksForAarDebug
 > Task :capacitor-community-sqlite:mergeDebugGeneratedProguardFiles
 > Task :capacitor-community-sqlite:mergeDebugConsumerProguardFiles
 > Task :capacitor-community-sqlite:prepareDebugArtProfile
 > Task :capacitor-community-sqlite:prepareLintJarForPublish
-> Task :capacitor-community-sqlite:mergeDebugJavaResource
 > Task :capacitor-cordova-android-plugins:stripDebugDebugSymbols NO-SOURCE
+> Task :capacitor-community-sqlite:mergeDebugJavaResource
+> Task :capacitor-cordova-android-plugins:copyDebugJniLibsProjectAndLocalJars
 > Task :capacitor-community-sqlite:syncDebugLibJars
 > Task :capacitor-community-sqlite:bundleDebugAar
 > Task :capacitor-community-sqlite:assembleDebug
-> Task :capacitor-cordova-android-plugins:copyDebugJniLibsProjectAndLocalJars
 > Task :capacitor-cordova-android-plugins:extractDebugAnnotations
+> Task :app:packageDebug
+> Task :app:createDebugApkListingFileRedirect
+> Task :app:assembleDebug
 > Task :capacitor-cordova-android-plugins:extractDeepLinksForAarDebug
 > Task :capacitor-cordova-android-plugins:mergeDebugGeneratedProguardFiles
 > Task :capacitor-cordova-android-plugins:mergeDebugConsumerProguardFiles
 > Task :capacitor-cordova-android-plugins:prepareDebugArtProfile
 > Task :capacitor-cordova-android-plugins:prepareLintJarForPublish
-> Task :app:packageDebug
-> Task :app:createDebugApkListingFileRedirect
-> Task :app:assembleDebug
 > Task :capacitor-filesystem:stripDebugDebugSymbols NO-SOURCE
-> Task :capacitor-filesystem:copyDebugJniLibsProjectAndLocalJars
 > Task :capacitor-cordova-android-plugins:mergeDebugJavaResource
-> Task :capacitor-filesystem:extractDebugAnnotations
+> Task :capacitor-filesystem:copyDebugJniLibsProjectAndLocalJars
 > Task :capacitor-cordova-android-plugins:syncDebugLibJars
 > Task :capacitor-cordova-android-plugins:bundleDebugAar
 > Task :capacitor-cordova-android-plugins:assembleDebug
+> Task :capacitor-filesystem:extractDebugAnnotations
 > Task :capacitor-filesystem:extractDeepLinksForAarDebug
 > Task :capacitor-filesystem:mergeDebugGeneratedProguardFiles
 > Task :capacitor-filesystem:mergeDebugConsumerProguardFiles
@@ -152,6 +152,6 @@ Unable to strip the following libraries, packaging them as they are: libsqlciphe
 > Task :capacitor-status-bar:assembleDebug
 [Incubating] Problems report is available at: file:///home/runner/work/New-apk/New-apk/android/build/reports/problems/problems-report.html
 
-BUILD SUCCESSFUL in 1m 16s
+BUILD SUCCESSFUL in 1m 2s
 212 actionable tasks: 204 executed, 8 up-to-date
-Run: https://github.com/saturogojo777/New-apk/actions/runs/52794581207
+Run: https://github.com/saturogojo777/New-apk/actions/runs/52795225364
