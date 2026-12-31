@@ -1,26 +1,9 @@
--rw-r--r-- 1 runner runner 11M Dec 31 02:58 app-debug.apk
+-rw-r--r-- 1 runner runner 11M Dec 31 03:01 app-debug.apk
 {"apk":"./android/app/build/outputs/apk/debug/app-debug.apk","bytes":10866983,"human":"11M","mb":"10.36"}
 
--rw-r--r-- 1 runner runner 11M Dec 31 02:58 ./app-debug.apk
--rw-r--r-- 1 runner runner 11M Dec 31 02:58 ./android/app/build/outputs/apk/debug/app-debug.apk
+-rw-r--r-- 1 runner runner 11M Dec 31 03:01 ./app-debug.apk
+-rw-r--r-- 1 runner runner 11M Dec 31 03:01 ./android/app/build/outputs/apk/debug/app-debug.apk
 --- gradle.log tail 150 ---
-> Task :app:dexBuilderDebug
-> Task :app:mergeDebugGlobalSynthetics
-> Task :capacitor-community-sqlite:bundleLibRuntimeToDirDebug
-> Task :capacitor-app:bundleLibRuntimeToDirDebug
-> Task :capacitor-filesystem:bundleLibRuntimeToDirDebug
-> Task :capacitor-haptics:bundleLibRuntimeToDirDebug
-> Task :capacitor-splash-screen:bundleLibRuntimeToDirDebug
-> Task :app:mergeDebugJavaResource
-> Task :capacitor-status-bar:bundleLibRuntimeToDirDebug
-> Task :capacitor-cordova-android-plugins:bundleLibRuntimeToDirDebug
-> Task :capacitor-android:bundleLibRuntimeToDirDebug
-> Task :app:mergeDebugJniLibFolders
-> Task :app:mergeProjectDexDebug
-> Task :capacitor-android:mergeDebugJniLibFolders
-> Task :capacitor-android:mergeDebugNativeLibs NO-SOURCE
-> Task :capacitor-app:mergeDebugJniLibFolders
-> Task :capacitor-android:copyDebugJniLibsProjectOnly
 > Task :capacitor-app:mergeDebugNativeLibs NO-SOURCE
 > Task :capacitor-app:copyDebugJniLibsProjectOnly
 > Task :capacitor-community-sqlite:mergeDebugJniLibFolders
@@ -44,7 +27,6 @@
 > Task :app:mergeExtDexDebug
 > Task :app:validateSigningDebug
 > Task :app:writeDebugAppMetadata
-> Task :app:mergeLibDexDebug
 > Task :app:writeDebugSigningConfigVersions
 > Task :capacitor-android:stripDebugDebugSymbols NO-SOURCE
 > Task :capacitor-android:copyDebugJniLibsProjectAndLocalJars
@@ -59,10 +41,6 @@
 > Task :app:stripDebugDebugSymbols
 Unable to strip the following libraries, packaging them as they are: libsqlcipher.so.
 
-> Task :capacitor-android:mergeDebugJavaResource
-> Task :capacitor-android:syncDebugLibJars
-> Task :capacitor-android:bundleDebugAar
-> Task :capacitor-android:assembleDebug
 > Task :capacitor-app:stripDebugDebugSymbols NO-SOURCE
 > Task :capacitor-app:copyDebugJniLibsProjectAndLocalJars
 > Task :capacitor-app:extractDebugAnnotations
@@ -71,25 +49,29 @@ Unable to strip the following libraries, packaging them as they are: libsqlciphe
 > Task :capacitor-app:mergeDebugConsumerProguardFiles
 > Task :capacitor-app:prepareDebugArtProfile
 > Task :capacitor-app:prepareLintJarForPublish
-> Task :capacitor-app:mergeDebugJavaResource
 > Task :capacitor-community-sqlite:stripDebugDebugSymbols NO-SOURCE
+> Task :capacitor-community-sqlite:copyDebugJniLibsProjectAndLocalJars
+> Task :capacitor-app:mergeDebugJavaResource
+> Task :capacitor-android:mergeDebugJavaResource
+> Task :capacitor-community-sqlite:extractDebugAnnotations
+> Task :capacitor-android:syncDebugLibJars
+> Task :capacitor-android:bundleDebugAar
+> Task :capacitor-android:assembleDebug
 > Task :capacitor-app:syncDebugLibJars
 > Task :capacitor-app:bundleDebugAar
 > Task :capacitor-app:assembleDebug
-> Task :capacitor-community-sqlite:copyDebugJniLibsProjectAndLocalJars
-> Task :capacitor-community-sqlite:extractDebugAnnotations
 > Task :capacitor-community-sqlite:extractDeepLinksForAarDebug
 > Task :capacitor-community-sqlite:mergeDebugGeneratedProguardFiles
 > Task :capacitor-community-sqlite:mergeDebugConsumerProguardFiles
 > Task :capacitor-community-sqlite:prepareDebugArtProfile
 > Task :capacitor-community-sqlite:prepareLintJarForPublish
 > Task :capacitor-cordova-android-plugins:stripDebugDebugSymbols NO-SOURCE
-> Task :capacitor-community-sqlite:mergeDebugJavaResource
 > Task :capacitor-cordova-android-plugins:copyDebugJniLibsProjectAndLocalJars
+> Task :capacitor-community-sqlite:mergeDebugJavaResource
+> Task :capacitor-cordova-android-plugins:extractDebugAnnotations
 > Task :capacitor-community-sqlite:syncDebugLibJars
 > Task :capacitor-community-sqlite:bundleDebugAar
 > Task :capacitor-community-sqlite:assembleDebug
-> Task :capacitor-cordova-android-plugins:extractDebugAnnotations
 > Task :capacitor-cordova-android-plugins:extractDeepLinksForAarDebug
 > Task :capacitor-cordova-android-plugins:mergeDebugGeneratedProguardFiles
 > Task :capacitor-cordova-android-plugins:mergeDebugConsumerProguardFiles
@@ -101,21 +83,11 @@ Unable to strip the following libraries, packaging them as they are: libsqlciphe
 > Task :capacitor-cordova-android-plugins:syncDebugLibJars
 > Task :capacitor-cordova-android-plugins:bundleDebugAar
 > Task :capacitor-cordova-android-plugins:assembleDebug
-> Task :capacitor-filesystem:extractDebugAnnotations
 > Task :capacitor-filesystem:extractDeepLinksForAarDebug
-> Task :capacitor-filesystem:mergeDebugGeneratedProguardFiles
-> Task :capacitor-filesystem:mergeDebugConsumerProguardFiles
 > Task :capacitor-filesystem:prepareDebugArtProfile
-> Task :capacitor-filesystem:prepareLintJarForPublish
 > Task :capacitor-haptics:stripDebugDebugSymbols NO-SOURCE
-> Task :capacitor-filesystem:mergeDebugJavaResource
+> Task :capacitor-filesystem:prepareLintJarForPublish
 > Task :capacitor-haptics:copyDebugJniLibsProjectAndLocalJars
-> Task :app:packageDebug
-> Task :app:createDebugApkListingFileRedirect
-> Task :app:assembleDebug
-> Task :capacitor-filesystem:syncDebugLibJars
-> Task :capacitor-filesystem:bundleDebugAar
-> Task :capacitor-filesystem:assembleDebug
 > Task :capacitor-haptics:extractDebugAnnotations
 > Task :capacitor-haptics:extractDeepLinksForAarDebug
 > Task :capacitor-haptics:mergeDebugGeneratedProguardFiles
@@ -137,10 +109,10 @@ Unable to strip the following libraries, packaging them as they are: libsqlciphe
 > Task :capacitor-status-bar:stripDebugDebugSymbols NO-SOURCE
 > Task :capacitor-splash-screen:mergeDebugJavaResource
 > Task :capacitor-status-bar:copyDebugJniLibsProjectAndLocalJars
+> Task :capacitor-status-bar:extractDebugAnnotations
 > Task :capacitor-splash-screen:syncDebugLibJars
 > Task :capacitor-splash-screen:bundleDebugAar
 > Task :capacitor-splash-screen:assembleDebug
-> Task :capacitor-status-bar:extractDebugAnnotations
 > Task :capacitor-status-bar:extractDeepLinksForAarDebug
 > Task :capacitor-status-bar:mergeDebugGeneratedProguardFiles
 > Task :capacitor-status-bar:mergeDebugConsumerProguardFiles
@@ -150,8 +122,36 @@ Unable to strip the following libraries, packaging them as they are: libsqlciphe
 > Task :capacitor-status-bar:syncDebugLibJars
 > Task :capacitor-status-bar:bundleDebugAar
 > Task :capacitor-status-bar:assembleDebug
+
+> Task :capacitor-filesystem:compileDebugKotlin
+w: file:///home/runner/work/New-apk/New-apk/node_modules/@capacitor/filesystem/android/src/main/kotlin/com/capacitorjs/plugins/filesystem/FilesystemPlugin.kt:335:31 'downloadFile(PluginCall): Unit' is deprecated. Use @capacitor/file-transfer plugin instead
+w: file:///home/runner/work/New-apk/New-apk/node_modules/@capacitor/filesystem/android/src/main/kotlin/com/capacitorjs/plugins/filesystem/LegacyFilesystemImplementation.kt:66:29 Type mismatch: inferred type is String? but String was expected
+w: file:///home/runner/work/New-apk/New-apk/node_modules/@capacitor/filesystem/android/src/main/kotlin/com/capacitorjs/plugins/filesystem/LegacyFilesystemImplementation.kt:143:25 Unnecessary non-null assertion (!!) on a non-null receiver of type Boolean
+w: file:///home/runner/work/New-apk/New-apk/node_modules/@capacitor/filesystem/android/src/main/kotlin/com/capacitorjs/plugins/filesystem/LegacyFilesystemImplementation.kt:152:21 Unnecessary non-null assertion (!!) on a non-null receiver of type Boolean
+
+> Task :capacitor-filesystem:compileDebugJavaWithJavac NO-SOURCE
+> Task :capacitor-filesystem:bundleLibCompileToJarDebug
+> Task :capacitor-filesystem:bundleLibRuntimeToJarDebug
+> Task :capacitor-filesystem:processDebugJavaRes
+> Task :app:compileDebugJavaWithJavac
+> Task :app:dexBuilderDebug
+> Task :app:mergeDebugGlobalSynthetics
+> Task :capacitor-filesystem:bundleLibRuntimeToDirDebug
+> Task :capacitor-filesystem:extractDebugAnnotations
+> Task :app:mergeProjectDexDebug
+> Task :capacitor-filesystem:mergeDebugGeneratedProguardFiles
+> Task :capacitor-filesystem:mergeDebugConsumerProguardFiles
+> Task :capacitor-filesystem:mergeDebugJavaResource
+> Task :capacitor-filesystem:syncDebugLibJars
+> Task :capacitor-filesystem:bundleDebugAar
+> Task :capacitor-filesystem:assembleDebug
+> Task :app:mergeDebugJavaResource
+> Task :app:mergeLibDexDebug
+> Task :app:packageDebug
+> Task :app:createDebugApkListingFileRedirect
+> Task :app:assembleDebug
 [Incubating] Problems report is available at: file:///home/runner/work/New-apk/New-apk/android/build/reports/problems/problems-report.html
 
-BUILD SUCCESSFUL in 2m 5s
+BUILD SUCCESSFUL in 35s
 270 actionable tasks: 260 executed, 10 up-to-date
-Run: https://github.com/saturogojo777/New-apk/actions/runs/52889998942
+Run: https://github.com/saturogojo777/New-apk/actions/runs/52890538316
