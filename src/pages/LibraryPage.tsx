@@ -3,22 +3,22 @@ import { Link } from 'react-router-dom';
 import { SearchBar } from '../components/library/SearchBar';
 import { FilterChips } from '../components/library/FilterChips';
 import { TagChips } from '../components/library/TagChips';
-import { ClipGrid } from '../components/library/ClipGrid';
+import { ClipGrid, SkeletonGrid, EmptyState } from '../components/library/ClipGrid';
 import { AddToBinButton } from '../components/bins/AddToBinButton';
 import { VideoPicker } from '../features/scanner/VideoPicker';
 import { useClipsStore } from '../stores/clipsStore';
 import { enrichClip } from '../features/metadata/zeroAiExtractor';
 import { parseQuery } from '../lib/search';
+import { hapticLight } from '../lib/haptics';
 
 const DEMO_TAG_COUNTS: Record<string, number> = {
   beach: 3, ocean: 2, city: 5, street: 4, car: 2, person: 8, people: 6, crowd: 1,
-  portrait: 2, forest: 2, mountain: 1, sky: 4, sunset: 2, night: 1, kitchen: 1, food: 2, dog: 1
+  portrait: 2, forest: 2, mountain: 1, sky: 4, sunset: 2, night: 1, kitchen: 1, food: 2, dog: 1,
 };
 
-// Demo transcript hits for UI (would come from transcript_fts via searchTranscriptFts)
 const DEMO_TRANSCRIPT_HITS = [
   { clipId: '1', snippet: '<b>chai</b> banate hain', startMs: 0, endMs: 2100, text: 'Assalamu alaikum, aj chai banate hain' },
-  { clipId: '1', snippet: 'pani garam karo, <b>chai</b> shamil', startMs: 2100, endMs: 4800, text: 'pani garam karo, doodh shamil karo' }
+  { clipId: '1', snippet: 'pani garam karo, <b>chai</b> shamil', startMs: 2100, endMs: 4800, text: 'pani garam karo, doodh shamil karo' },
 ];
 
 export function LibraryPage() {
@@ -26,8 +26,23 @@ export function LibraryPage() {
   const [activeChips, setActiveChips] = React.useState<string[]>(['All']);
   const [activeTags, setActiveTags] = React.useState<string[]>([]);
   const [scanningBatch, setScanningBatch] = React.useState(false);
+  const [refreshing, setRefreshing] = React.useState(false);
+  const [permissionDenied, setPermissionDenied] = React.useState(false);
+  const listRef = React.useRef<HTMLDivElement>(null);
 
   const parsed = React.useMemo(() => parseQuery(query), [query]);
+
+  // Keep scroll position on back nav — save/restore per session
+  React.useEffect(() => {
+    const key = 'clipbrain:library:scroll';
+    const saved = sessionStorage.getItem(key);
+    if (saved) {
+      requestAnimationFrame(() => window.scrollTo(0, parseInt(saved, 10)));
+    }
+    const onScroll = () => sessionStorage.setItem(key, String(window.scrollY));
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   const filtered = React.useMemo(() => {
     if (activeChips.includes('All') && activeTags.length === 0 && !query) return clips;
@@ -35,18 +50,13 @@ export function LibraryPage() {
       const q = query.toLowerCase();
       const term = parsed.term.toLowerCase();
       const isTranscriptQuery = parsed.isTranscript;
-
-      // Combined search: transcript:<query> checks transcript text, else checks displayName/tags + transcript fallback
       let nameOk = true;
       if (q) {
         const inName = c.displayName.toLowerCase().includes(term);
         const inTags = (c as unknown as { tags?: string[] })?.tags?.join(' ').toLowerCase().includes(term) ?? false;
         const inTranscript = (c as unknown as { transcript?: string })?.transcript?.toLowerCase().includes(term) ?? false;
-        if (isTranscriptQuery) {
-          nameOk = inTranscript || c.displayName.toLowerCase().includes(term); // demo fallback
-        } else {
-          nameOk = inName || inTags || inTranscript;
-        }
+        if (isTranscriptQuery) nameOk = inTranscript || c.displayName.toLowerCase().includes(term);
+        else nameOk = inName || inTags || inTranscript;
       }
       if (!nameOk) return false;
       const enriched = enrichClip(c);
@@ -58,9 +68,7 @@ export function LibraryPage() {
       if (activeChips.includes('bright') && (c.brightness ?? 120) <= 140) return false;
       if (activeTags.length > 0) {
         const clipTags = (c as unknown as { tags?: string[] })?.tags ?? [];
-        if (clipTags.length > 0) {
-          if (!activeTags.some((t) => clipTags.includes(t))) return false;
-        }
+        if (clipTags.length > 0 && !activeTags.some((t) => clipTags.includes(t))) return false;
       }
       return true;
     });
@@ -93,24 +101,34 @@ export function LibraryPage() {
     return counts;
   }, [clips]);
 
-  const showTranscriptHits = parsed.isTranscript || (parsed.term.length > 1 && filtered.length === 0);
+  function handleRefresh() {
+    setRefreshing(true);
+    void hapticLight();
+    setTimeout(() => setRefreshing(false), 900);
+  }
 
   return (
-    <div className="flex flex-col gap-3 p-4 pb-6">
+    <div ref={listRef} className="flex flex-col gap-3 px-4 pb-6">
+      {/* Sticky pill search — keeps scroll, 180ms debounce already in SearchBar */}
       <SearchBar value={query} onChange={setQuery} />
-      <div className="text-muted text-[11px]">Try <span className="text-white">transcript:chai</span> • combined search returns timestamps with highlight()</div>
+      <div className="text-text-secondary text-[11px] px-1">
+        Try <span className="text-text-primary">transcript:chai</span> • clean truncated filenames, no mid-word breaks
+      </div>
+
+      {/* Creator filter chips — cyan active, haptic */}
       <FilterChips active={activeChips} onToggle={toggleChip} />
       <TagChips active={activeTags} onToggle={toggleTag} counts={tagCounts} />
-      <div className="text-muted text-xs flex items-center justify-between">
+
+      <div className="text-text-secondary text-xs flex items-center justify-between px-1">
         <span>
-          {filtered.length} clips {activeChips.includes('All') && activeTags.length === 0 && !query ? '' : `• filtered`} {activeTags.length > 0 ? `• ${activeTags.join(', ')}` : ''} {parsed.isTranscript ? `• transcript:${parsed.term}` : ''}
+          {filtered.length} clips {activeChips.includes('All') && activeTags.length === 0 && !query ? '' : `• filtered`} {activeTags.length > 0 ? `• ${activeTags.join(', ')}` : ''}
         </span>
-        <span className="text-[11px]">{clips.length > 0 ? '3-col • virtualized • <50ms FTS5 • BM25 highlight()' : 'FTS5 porter unicode61 prefix 2 3'}</span>
+        <span className="text-[11px] text-text-tertiary">3-col • virtualized • FTS5</span>
       </div>
 
       {query && parsed.isTranscript && (
-        <div className="bg-surface rounded-2xl p-3 border border-border">
-          <div className="text-white text-xs">Transcript hits • transcript:{parsed.term} • highlight() snippets</div>
+        <div className="card p-3">
+          <div className="text-text-primary text-xs">Transcript hits • transcript:{parsed.term}</div>
           <div className="mt-2 flex flex-col gap-1">
             {DEMO_TRANSCRIPT_HITS.filter((h) => h.text.toLowerCase().includes(parsed.term.toLowerCase())).map((h, i) => (
               <Link
@@ -118,94 +136,100 @@ export function LibraryPage() {
                 to={`/clip/${h.clipId}`}
                 className="touch-target bg-canvas rounded-xl px-3 py-2 border border-border flex items-center gap-2 pressable"
               >
-                <span className="text-muted text-[11px] font-mono">{String(Math.floor(h.startMs / 1000)).padStart(2, '0')}:{(h.startMs % 60000 / 1000).toFixed(0).padStart(2, '0')}</span>
-                <span className="text-white text-xs flex-1" dangerouslySetInnerHTML={{ __html: h.snippet.replace('<b>', '<span class="bg-white text-canvas px-1 rounded">').replace('</b>', '</span>') }} />
-                <span className="text-muted text-[11px]">→ jump</span>
+                <span className="text-text-secondary text-[11px] font-mono">
+                  {String(Math.floor(h.startMs / 1000)).padStart(2, '0')}:{(h.startMs % 60000 / 1000).toFixed(0).padStart(2, '0')}
+                </span>
+                <span className="text-text-primary text-xs flex-1" dangerouslySetInnerHTML={{ __html: h.snippet.replace('<b>', '<span class=\"bg-accent-cyan text-[#0A0E14] px-1 rounded\">').replace('</b>', '</span>') }} />
+                <span className="text-text-tertiary text-[11px]">→</span>
               </Link>
             ))}
           </div>
-          <div className="text-muted text-[11px] mt-1">Tappable transcript line → seeks video to startMs/1000 exactly. transcript_fts FTS5 unicode61.</div>
         </div>
       )}
 
-      {clips.length === 0 && !scanningBatch && <VideoPicker onScanned={(v) => setClips(v)} />}
+      {/* Permission gate / empty */}
+      {clips.length === 0 && !scanningBatch && (
+        <>
+          <EmptyState onRescan={handleRefresh} isNativePermissionDenied={permissionDenied} />
+          <VideoPicker
+            onScanned={(v) => {
+              setClips(v);
+              setPermissionDenied(false);
+            }}
+          />
+          {/* hidden setter for gate demo */}
+          <button onClick={() => setPermissionDenied((v) => !v)} className="text-text-tertiary text-[10px] text-center pressable">
+            toggle permission gate demo
+          </button>
+        </>
+      )}
 
       {scanningBatch && (
-        <div className="bg-surface rounded-2xl p-4 border border-border">
+        <div className="card p-4">
           <div className="flex items-center justify-between">
-            <span className="text-white text-sm">Indexing 42/100 • PCM 16kHz • whisper 1–2 workers</span>
-            <Link to="/progress" className="text-muted text-xs pressable">
+            <span className="text-text-primary text-sm font-medium">Indexing 42/100 • PCM 16kHz</span>
+            <Link to="/progress" className="text-accent-cyan text-xs pressable">
               See progress →
             </Link>
           </div>
-          <div className="h-2 bg-canvas rounded-full mt-2 overflow-hidden">
-            <div className="h-2 bg-white transition-all" style={{ width: '34%' }} />
+          <div className="h-1.5 bg-canvas rounded-full mt-2 overflow-hidden">
+            <div className="h-1.5 bg-accent-cyan transition-all" style={{ width: '34%' }} />
           </div>
-          <div className="grid grid-cols-3 gap-2 mt-3">
-            {Array.from({ length: 6 }).map((_, i) => (
-              <div key={i} className="aspect-[9/16] rounded-xl shimmer" />
-            ))}
-          </div>
+          <SkeletonGrid count={6} />
           <div className="flex gap-2 mt-3 items-center">
-            <button onClick={() => setScanningBatch(false)} className="touch-target text-muted text-xs pressable">
-              Cancel • deletes PCM
+            <button onClick={() => setScanningBatch(false)} className="touch-target text-text-secondary text-xs pressable">
+              Cancel
             </button>
             <AddToBinButton count={3} />
-            <Link to="/progress" className="touch-target px-3 py-1 rounded-full bg-white text-canvas text-xs pressable">
+            <Link to="/progress" className="touch-target px-3 py-1 rounded-full bg-accent-cyan text-[#0A0E14] text-xs font-medium pressable">
               View ETA 1:42
             </Link>
           </div>
-          <div className="text-muted text-[11px] mt-1">Keep awake: ON • foreground notification • 1–2 workers CPU 4-thread • Cancel kills worker + deletes temp PCM</div>
         </div>
       )}
 
       {filtered.length > 0 ? (
         <>
-          <ClipGrid clips={filtered} />
+          <ClipGrid clips={filtered} refreshing={refreshing} onRefresh={handleRefresh} />
           <div className="flex justify-center gap-2">
             <AddToBinButton count={filtered.length} />
-            <Link to={filtered[0] ? `/clip/${filtered[0].id}` : '/clip/1'} className="touch-target px-4 py-2 rounded-full bg-white text-canvas text-xs font-medium pressable">Open detail → jump player</Link>
+            <Link to={filtered[0] ? `/clip/${filtered[0].id}` : '/clip/1'} className="touch-target px-4 py-2 rounded-full bg-accent-cyan text-[#0A0E14] text-xs font-semibold pressable">
+              Open detail →
+            </Link>
           </div>
         </>
       ) : clips.length > 0 ? (
-        <div className="bg-surface rounded-2xl p-6 text-center border border-border">
-          <div className="text-white text-sm">No matches</div>
-          <p className="text-muted text-xs mt-1">Try transcript:chai or beach. FTS5 highlight() will mark matches.</p>
-          <button onClick={() => { setActiveChips(['All']); setActiveTags([]); setQuery(''); }} className="touch-target mt-3 px-4 py-2 bg-white text-canvas rounded-xl text-sm pressable">
+        <div className="card p-6 text-center">
+          <div className="text-text-primary text-sm font-medium">No matches</div>
+          <p className="text-text-secondary text-xs mt-1">Try transcript:chai or beach.</p>
+          <button
+            onClick={() => {
+              setActiveChips(['All']);
+              setActiveTags([]);
+              setQuery('');
+            }}
+            className="touch-target mt-3 px-4 py-2 bg-accent-cyan text-[#0A0E14] rounded-xl text-sm font-semibold pressable"
+          >
             Clear all
           </button>
         </div>
       ) : null}
 
-      <div className="flex gap-2 justify-center">
-        <button
-          onClick={() => setScanningBatch((v) => !v)}
-          className="touch-target px-4 py-2 rounded-full bg-surface text-white border border-border text-xs pressable"
-        >
-          {scanningBatch ? 'Stop' : 'Index demo 100'}
-        </button>
-        <Link to="/result" className="touch-target px-4 py-2 rounded-full bg-white text-canvas text-xs font-medium pressable">
-          Result →
-        </Link>
-      </div>
-
-      <Link
-        to="/clip/demo"
-        className="touch-target bg-surface border border-border rounded-xl px-3 py-2 flex items-center justify-between pressable"
-      >
-        <span className="text-white text-xs">Demo: Clip Detail (06) + Jump Player (07)</span>
-        <span className="text-muted text-xs">tap timestamps → seek  •  landscape only inside player</span>
-      </Link>
-
+      {/* Clean Scan New FAB — cyan/dark studio, no harsh white */}
       <button
-        onClick={() => setScanningBatch((v) => !v)}
-        className="touch-target fixed bottom-20 right-4 w-14 h-14 rounded-full bg-white text-canvas flex items-center justify-center shadow-lg pressable"
+        onClick={() => {
+          void hapticLight();
+          setScanningBatch((v) => !v);
+        }}
+        className="touch-target fixed bottom-24 right-4 w-14 h-14 rounded-full bg-accent-cyan text-[#0A0E14] flex items-center justify-center shadow-card pressable border border-accent-cyan-pressed"
         aria-label="Scan new"
       >
-        +
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+          <path d="M12 5v14M5 12h14" />
+        </svg>
       </button>
 
-      <div className="text-muted text-[11px] text-center">128×72 WebP • LRU 200MB • 1–2 Workers • bitmap.close() • 100/batch • EfficientNet-Lite0 lazy • PCM 16kHz mono • whisper 1–2 CPU4 • transcript_fts FTS5</div>
+      <div className="text-text-tertiary text-[11px] text-center px-2">Pull to refresh to rescan • shimmer skeleton respects reduced-motion • 9:16 portrait lock</div>
     </div>
   );
 }
