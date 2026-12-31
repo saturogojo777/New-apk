@@ -1,6 +1,6 @@
 {
   "name": "b-roll-clip-brain",
-  "version": "0.5.0-pr5",
+  "version": "1.0.0-creator-neon",
   "private": true,
   "type": "module",
   "description": "B-Roll Clip Brain — 100% offline on-device Android APK (Capacitor + React + TS + Tailwind)",
