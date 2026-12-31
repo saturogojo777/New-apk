@@ -1,8 +1,8 @@
--rw-r--r-- 1 runner runner 11M Dec 31 06:54 app-debug.apk
-{"apk":"./android/app/build/outputs/apk/debug/app-debug.apk","bytes":10866983,"human":"11M","mb":"10.36"}
+-rw-r--r-- 1 runner runner 11M Dec 31 14:11 app-debug.apk
+{"apk":"./android/app/build/outputs/apk/debug/app-debug.apk","bytes":10865923,"human":"11M","mb":"10.36"}
 
--rw-r--r-- 1 runner runner 11M Dec 31 06:54 ./app-debug.apk
--rw-r--r-- 1 runner runner 11M Dec 31 06:54 ./android/app/build/outputs/apk/debug/app-debug.apk
+-rw-r--r-- 1 runner runner 11M Dec 31 14:11 ./app-debug.apk
+-rw-r--r-- 1 runner runner 11M Dec 31 14:11 ./android/app/build/outputs/apk/debug/app-debug.apk
 --- gradle.log tail 150 ---
 > Task :capacitor-app:mergeDebugNativeLibs NO-SOURCE
 > Task :capacitor-app:copyDebugJniLibsProjectOnly
@@ -29,37 +29,37 @@
 > Task :app:writeDebugAppMetadata
 > Task :app:writeDebugSigningConfigVersions
 > Task :capacitor-android:stripDebugDebugSymbols NO-SOURCE
-> Task :app:mergeDebugNativeLibs
 > Task :capacitor-android:copyDebugJniLibsProjectAndLocalJars
+> Task :app:mergeDebugNativeLibs
 > Task :capacitor-android:extractDebugAnnotations
 > Task :capacitor-android:extractDeepLinksForAarDebug
 > Task :capacitor-android:mergeDebugGeneratedProguardFiles
 > Task :capacitor-android:mergeDebugConsumerProguardFiles
 > Task :capacitor-android:prepareDebugArtProfile
 > Task :capacitor-android:prepareLintJarForPublish
-> Task :capacitor-app:stripDebugDebugSymbols NO-SOURCE
-> Task :capacitor-app:copyDebugJniLibsProjectAndLocalJars
-> Task :capacitor-app:extractDebugAnnotations
-> Task :capacitor-app:extractDeepLinksForAarDebug
 
 > Task :app:stripDebugDebugSymbols
 Unable to strip the following libraries, packaging them as they are: libsqlcipher.so.
 
+> Task :capacitor-app:stripDebugDebugSymbols NO-SOURCE
+> Task :capacitor-app:copyDebugJniLibsProjectAndLocalJars
+> Task :capacitor-app:extractDebugAnnotations
+> Task :capacitor-app:extractDeepLinksForAarDebug
 > Task :capacitor-app:mergeDebugGeneratedProguardFiles
 > Task :capacitor-app:mergeDebugConsumerProguardFiles
 > Task :capacitor-app:prepareDebugArtProfile
 > Task :capacitor-app:prepareLintJarForPublish
 > Task :capacitor-community-sqlite:stripDebugDebugSymbols NO-SOURCE
-> Task :capacitor-android:mergeDebugJavaResource
-> Task :capacitor-app:mergeDebugJavaResource
 > Task :capacitor-community-sqlite:copyDebugJniLibsProjectAndLocalJars
+> Task :capacitor-app:mergeDebugJavaResource
+> Task :capacitor-android:mergeDebugJavaResource
+> Task :capacitor-community-sqlite:extractDebugAnnotations
 > Task :capacitor-android:syncDebugLibJars
 > Task :capacitor-android:bundleDebugAar
 > Task :capacitor-android:assembleDebug
 > Task :capacitor-app:syncDebugLibJars
 > Task :capacitor-app:bundleDebugAar
 > Task :capacitor-app:assembleDebug
-> Task :capacitor-community-sqlite:extractDebugAnnotations
 > Task :capacitor-community-sqlite:extractDeepLinksForAarDebug
 > Task :capacitor-community-sqlite:mergeDebugGeneratedProguardFiles
 > Task :capacitor-community-sqlite:mergeDebugConsumerProguardFiles
@@ -80,13 +80,13 @@ Unable to strip the following libraries, packaging them as they are: libsqlciphe
 > Task :capacitor-filesystem:stripDebugDebugSymbols NO-SOURCE
 > Task :capacitor-cordova-android-plugins:mergeDebugJavaResource
 > Task :capacitor-filesystem:copyDebugJniLibsProjectAndLocalJars
+> Task :capacitor-filesystem:extractDeepLinksForAarDebug
 > Task :capacitor-cordova-android-plugins:syncDebugLibJars
 > Task :capacitor-cordova-android-plugins:bundleDebugAar
 > Task :capacitor-cordova-android-plugins:assembleDebug
-> Task :capacitor-filesystem:extractDeepLinksForAarDebug
 > Task :capacitor-filesystem:prepareDebugArtProfile
-> Task :capacitor-filesystem:prepareLintJarForPublish
 > Task :capacitor-haptics:stripDebugDebugSymbols NO-SOURCE
+> Task :capacitor-filesystem:prepareLintJarForPublish
 > Task :capacitor-haptics:copyDebugJniLibsProjectAndLocalJars
 > Task :capacitor-haptics:extractDebugAnnotations
 > Task :capacitor-haptics:extractDeepLinksForAarDebug
@@ -109,10 +109,10 @@ Unable to strip the following libraries, packaging them as they are: libsqlciphe
 > Task :capacitor-status-bar:stripDebugDebugSymbols NO-SOURCE
 > Task :capacitor-splash-screen:mergeDebugJavaResource
 > Task :capacitor-status-bar:copyDebugJniLibsProjectAndLocalJars
-> Task :capacitor-status-bar:extractDebugAnnotations
 > Task :capacitor-splash-screen:syncDebugLibJars
 > Task :capacitor-splash-screen:bundleDebugAar
 > Task :capacitor-splash-screen:assembleDebug
+> Task :capacitor-status-bar:extractDebugAnnotations
 > Task :capacitor-status-bar:extractDeepLinksForAarDebug
 > Task :capacitor-status-bar:mergeDebugGeneratedProguardFiles
 > Task :capacitor-status-bar:mergeDebugConsumerProguardFiles
@@ -130,13 +130,13 @@ w: file:///home/runner/work/New-apk/New-apk/node_modules/@capacitor/filesystem/a
 w: file:///home/runner/work/New-apk/New-apk/node_modules/@capacitor/filesystem/android/src/main/kotlin/com/capacitorjs/plugins/filesystem/LegacyFilesystemImplementation.kt:152:21 Unnecessary non-null assertion (!!) on a non-null receiver of type Boolean
 
 > Task :capacitor-filesystem:compileDebugJavaWithJavac NO-SOURCE
-> Task :capacitor-filesystem:bundleLibRuntimeToJarDebug
 > Task :capacitor-filesystem:bundleLibCompileToJarDebug
 > Task :capacitor-filesystem:processDebugJavaRes
+> Task :capacitor-filesystem:bundleLibRuntimeToJarDebug
 > Task :app:compileDebugJavaWithJavac
 > Task :app:dexBuilderDebug
-> Task :app:mergeDebugGlobalSynthetics
 > Task :capacitor-filesystem:bundleLibRuntimeToDirDebug
+> Task :app:mergeDebugGlobalSynthetics
 > Task :capacitor-filesystem:extractDebugAnnotations
 > Task :capacitor-filesystem:mergeDebugGeneratedProguardFiles
 > Task :capacitor-filesystem:mergeDebugConsumerProguardFiles
@@ -152,6 +152,6 @@ w: file:///home/runner/work/New-apk/New-apk/node_modules/@capacitor/filesystem/a
 > Task :app:assembleDebug
 [Incubating] Problems report is available at: file:///home/runner/work/New-apk/New-apk/android/build/reports/problems/problems-report.html
 
-BUILD SUCCESSFUL in 39s
+BUILD SUCCESSFUL in 40s
 270 actionable tasks: 260 executed, 10 up-to-date
-Run: https://github.com/saturogojo777/New-apk/actions/runs/52919118136
+Run: https://github.com/saturogojo777/New-apk/actions/runs/52979013424
