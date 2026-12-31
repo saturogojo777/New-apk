@@ -35,12 +35,12 @@ WARNING: Using flatDir should be avoided because it doesn't support any meta-dat
 > Task :capacitor-app:preDebugBuild UP-TO-DATE
 > Task :capacitor-community-sqlite:preBuild UP-TO-DATE
 > Task :capacitor-community-sqlite:preDebugBuild UP-TO-DATE
-> Task :capacitor-app:writeDebugAarMetadata
-> Task :capacitor-android:writeDebugAarMetadata
-> Task :capacitor-community-sqlite:writeDebugAarMetadata
 > Task :app:javaPreCompileDebug
 > Task :capacitor-cordova-android-plugins:preBuild UP-TO-DATE
 > Task :capacitor-cordova-android-plugins:preDebugBuild UP-TO-DATE
+> Task :capacitor-app:writeDebugAarMetadata
+> Task :capacitor-android:writeDebugAarMetadata
+> Task :capacitor-community-sqlite:writeDebugAarMetadata
 > Task :capacitor-filesystem:preBuild UP-TO-DATE
 > Task :capacitor-filesystem:preDebugBuild UP-TO-DATE
 > Task :capacitor-cordova-android-plugins:writeDebugAarMetadata
@@ -51,13 +51,13 @@ WARNING: Using flatDir should be avoided because it doesn't support any meta-dat
 > Task :capacitor-splash-screen:preDebugBuild UP-TO-DATE
 > Task :capacitor-haptics:writeDebugAarMetadata
 > Task :capacitor-status-bar:preBuild UP-TO-DATE
-> Task :capacitor-status-bar:preDebugBuild UP-TO-DATE
 > Task :capacitor-splash-screen:writeDebugAarMetadata
+> Task :capacitor-status-bar:preDebugBuild UP-TO-DATE
 > Task :capacitor-status-bar:writeDebugAarMetadata
 > Task :app:generateDebugResValues
 > Task :capacitor-android:generateDebugResValues
-> Task :app:checkDebugAarMetadata
 > Task :capacitor-android:generateDebugResources
+> Task :app:checkDebugAarMetadata
 > Task :capacitor-android:packageDebugResources
 > Task :capacitor-app:generateDebugResValues
 > Task :capacitor-app:generateDebugResources
@@ -92,56 +92,59 @@ WARNING: Using flatDir should be avoided because it doesn't support any meta-dat
 > Task :app:parseDebugLocalResources
 > Task :capacitor-cordova-android-plugins:extractDeepLinksDebug
 > Task :capacitor-app:processDebugManifest
-> Task :capacitor-filesystem:extractDeepLinksDebug
 > Task :capacitor-community-sqlite:processDebugManifest
 > Task :capacitor-android:processDebugManifest
 > Task :capacitor-cordova-android-plugins:processDebugManifest
+> Task :capacitor-filesystem:extractDeepLinksDebug
 > Task :capacitor-filesystem:processDebugManifest
 > Task :capacitor-haptics:extractDeepLinksDebug
-> Task :capacitor-splash-screen:extractDeepLinksDebug
 > Task :capacitor-haptics:processDebugManifest
-> Task :capacitor-status-bar:extractDeepLinksDebug
+> Task :capacitor-splash-screen:extractDeepLinksDebug
 > Task :capacitor-splash-screen:processDebugManifest
+> Task :capacitor-status-bar:extractDeepLinksDebug
 > Task :capacitor-status-bar:processDebugManifest
+> Task :capacitor-android:compileDebugLibraryResources
 > Task :app:processDebugMainManifest
 > Task :app:processDebugManifest
-> Task :app:processDebugManifestForPackage
-> Task :capacitor-android:compileDebugLibraryResources
-> Task :capacitor-app:compileDebugLibraryResources
 > Task :capacitor-android:parseDebugLocalResources
+> Task :app:processDebugManifestForPackage
+> Task :capacitor-app:compileDebugLibraryResources
 > Task :capacitor-app:parseDebugLocalResources
 > Task :capacitor-community-sqlite:compileDebugLibraryResources
 > Task :capacitor-community-sqlite:parseDebugLocalResources
 > Task :capacitor-cordova-android-plugins:compileDebugLibraryResources
-> Task :capacitor-app:generateDebugRFile
 > Task :capacitor-android:generateDebugRFile
-> Task :capacitor-community-sqlite:generateDebugRFile
 > Task :capacitor-cordova-android-plugins:parseDebugLocalResources
+> Task :capacitor-community-sqlite:generateDebugRFile
+> Task :capacitor-app:generateDebugRFile
 > Task :capacitor-filesystem:compileDebugLibraryResources
 > Task :capacitor-cordova-android-plugins:generateDebugRFile
-> Task :capacitor-haptics:compileDebugLibraryResources
 > Task :capacitor-filesystem:parseDebugLocalResources
+> Task :capacitor-haptics:compileDebugLibraryResources
+> Task :capacitor-filesystem:generateDebugRFile
 > Task :capacitor-haptics:parseDebugLocalResources
 > Task :capacitor-splash-screen:compileDebugLibraryResources
-> Task :capacitor-filesystem:generateDebugRFile
 > Task :capacitor-haptics:generateDebugRFile
 > Task :capacitor-splash-screen:parseDebugLocalResources
 > Task :capacitor-status-bar:compileDebugLibraryResources
+> Task :capacitor-status-bar:parseDebugLocalResources
 > Task :capacitor-splash-screen:generateDebugRFile
 > Task :capacitor-android:javaPreCompileDebug
-> Task :capacitor-status-bar:parseDebugLocalResources
-> Task :capacitor-app:javaPreCompileDebug
 > Task :capacitor-status-bar:generateDebugRFile
+> Task :capacitor-app:javaPreCompileDebug
+> Task :app:processDebugResources
 
 > Task :capacitor-android:compileDebugJavaWithJavac
 Note: Some input files use unchecked or unsafe operations.
 Note: Recompile with -Xlint:unchecked for details.
 
-> Task :capacitor-community-sqlite:javaPreCompileDebug
-> Task :capacitor-cordova-android-plugins:javaPreCompileDebug
-> Task :capacitor-android:bundleLibCompileToJarDebug
 > Task :capacitor-filesystem:checkKotlinGradlePluginConfigurationErrors
-> Task :app:processDebugResources
+> Task :capacitor-cordova-android-plugins:javaPreCompileDebug
+> Task :capacitor-community-sqlite:javaPreCompileDebug
+> Task :capacitor-filesystem:javaPreCompileDebug
+> Task :capacitor-cordova-android-plugins:compileDebugJavaWithJavac NO-SOURCE
+> Task :capacitor-android:bundleLibCompileToJarDebug
+> Task :capacitor-cordova-android-plugins:bundleLibCompileToJarDebug
 > Task :capacitor-app:compileDebugJavaWithJavac
 > Task :capacitor-app:bundleLibCompileToJarDebug
 
@@ -149,17 +152,14 @@ Note: Recompile with -Xlint:unchecked for details.
 Note: Some input files use unchecked or unsafe operations.
 Note: Recompile with -Xlint:unchecked for details.
 
-> Task :capacitor-cordova-android-plugins:compileDebugJavaWithJavac NO-SOURCE
 > Task :capacitor-community-sqlite:bundleLibCompileToJarDebug
-> Task :capacitor-cordova-android-plugins:bundleLibCompileToJarDebug
 > Task :capacitor-haptics:javaPreCompileDebug
-> Task :capacitor-filesystem:javaPreCompileDebug
 > Task :capacitor-splash-screen:javaPreCompileDebug
 > Task :capacitor-haptics:compileDebugJavaWithJavac
 > Task :capacitor-haptics:bundleLibCompileToJarDebug
 > Task :capacitor-splash-screen:compileDebugJavaWithJavac
-> Task :capacitor-splash-screen:bundleLibCompileToJarDebug
 > Task :capacitor-status-bar:javaPreCompileDebug
+> Task :capacitor-splash-screen:bundleLibCompileToJarDebug
 > Task :app:mergeDebugShaders
 
 > Task :capacitor-status-bar:compileDebugJavaWithJavac
@@ -202,12 +202,12 @@ Note: Recompile with -Xlint:deprecation for details.
 > Task :capacitor-status-bar:generateDebugAssets UP-TO-DATE
 > Task :capacitor-status-bar:packageDebugAssets
 > Task :app:mergeDebugAssets
-> Task :capacitor-app:bundleLibRuntimeToJarDebug
-> Task :capacitor-community-sqlite:bundleLibRuntimeToJarDebug
 > Task :app:compressDebugAssets
+> Task :capacitor-community-sqlite:bundleLibRuntimeToJarDebug
+> Task :capacitor-app:bundleLibRuntimeToJarDebug
 > Task :capacitor-haptics:bundleLibRuntimeToJarDebug
-> Task :capacitor-splash-screen:bundleLibRuntimeToJarDebug
 > Task :capacitor-status-bar:bundleLibRuntimeToJarDebug
+> Task :capacitor-splash-screen:bundleLibRuntimeToJarDebug
 > Task :capacitor-android:bundleLibRuntimeToJarDebug
 > Task :capacitor-cordova-android-plugins:bundleLibRuntimeToJarDebug
 > Task :app:desugarDebugFileDependencies
@@ -257,37 +257,37 @@ Note: Recompile with -Xlint:deprecation for details.
 > Task :app:writeDebugAppMetadata
 > Task :app:writeDebugSigningConfigVersions
 > Task :capacitor-android:stripDebugDebugSymbols NO-SOURCE
-> Task :capacitor-android:copyDebugJniLibsProjectAndLocalJars
 > Task :app:mergeDebugNativeLibs
+> Task :capacitor-android:copyDebugJniLibsProjectAndLocalJars
 > Task :capacitor-android:extractDebugAnnotations
 > Task :capacitor-android:extractDeepLinksForAarDebug
 > Task :capacitor-android:mergeDebugGeneratedProguardFiles
 > Task :capacitor-android:mergeDebugConsumerProguardFiles
 > Task :capacitor-android:prepareDebugArtProfile
 > Task :capacitor-android:prepareLintJarForPublish
-
-> Task :app:stripDebugDebugSymbols
-Unable to strip the following libraries, packaging them as they are: libsqlcipher.so.
-
 > Task :capacitor-app:stripDebugDebugSymbols NO-SOURCE
 > Task :capacitor-app:copyDebugJniLibsProjectAndLocalJars
 > Task :capacitor-app:extractDebugAnnotations
 > Task :capacitor-app:extractDeepLinksForAarDebug
+
+> Task :app:stripDebugDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libsqlcipher.so.
+
 > Task :capacitor-app:mergeDebugGeneratedProguardFiles
 > Task :capacitor-app:mergeDebugConsumerProguardFiles
 > Task :capacitor-app:prepareDebugArtProfile
 > Task :capacitor-app:prepareLintJarForPublish
 > Task :capacitor-community-sqlite:stripDebugDebugSymbols NO-SOURCE
-> Task :capacitor-community-sqlite:copyDebugJniLibsProjectAndLocalJars
-> Task :capacitor-app:mergeDebugJavaResource
 > Task :capacitor-android:mergeDebugJavaResource
-> Task :capacitor-community-sqlite:extractDebugAnnotations
+> Task :capacitor-app:mergeDebugJavaResource
+> Task :capacitor-community-sqlite:copyDebugJniLibsProjectAndLocalJars
 > Task :capacitor-android:syncDebugLibJars
 > Task :capacitor-android:bundleDebugAar
 > Task :capacitor-android:assembleDebug
 > Task :capacitor-app:syncDebugLibJars
 > Task :capacitor-app:bundleDebugAar
 > Task :capacitor-app:assembleDebug
+> Task :capacitor-community-sqlite:extractDebugAnnotations
 > Task :capacitor-community-sqlite:extractDeepLinksForAarDebug
 > Task :capacitor-community-sqlite:mergeDebugGeneratedProguardFiles
 > Task :capacitor-community-sqlite:mergeDebugConsumerProguardFiles
@@ -313,8 +313,8 @@ Unable to strip the following libraries, packaging them as they are: libsqlciphe
 > Task :capacitor-cordova-android-plugins:assembleDebug
 > Task :capacitor-filesystem:extractDeepLinksForAarDebug
 > Task :capacitor-filesystem:prepareDebugArtProfile
-> Task :capacitor-haptics:stripDebugDebugSymbols NO-SOURCE
 > Task :capacitor-filesystem:prepareLintJarForPublish
+> Task :capacitor-haptics:stripDebugDebugSymbols NO-SOURCE
 > Task :capacitor-haptics:copyDebugJniLibsProjectAndLocalJars
 > Task :capacitor-haptics:extractDebugAnnotations
 > Task :capacitor-haptics:extractDeepLinksForAarDebug
@@ -325,10 +325,10 @@ Unable to strip the following libraries, packaging them as they are: libsqlciphe
 > Task :capacitor-splash-screen:stripDebugDebugSymbols NO-SOURCE
 > Task :capacitor-haptics:mergeDebugJavaResource
 > Task :capacitor-splash-screen:copyDebugJniLibsProjectAndLocalJars
-> Task :capacitor-splash-screen:extractDebugAnnotations
 > Task :capacitor-haptics:syncDebugLibJars
 > Task :capacitor-haptics:bundleDebugAar
 > Task :capacitor-haptics:assembleDebug
+> Task :capacitor-splash-screen:extractDebugAnnotations
 > Task :capacitor-splash-screen:extractDeepLinksForAarDebug
 > Task :capacitor-splash-screen:mergeDebugGeneratedProguardFiles
 > Task :capacitor-splash-screen:mergeDebugConsumerProguardFiles
@@ -358,17 +358,17 @@ w: file:///home/runner/work/New-apk/New-apk/node_modules/@capacitor/filesystem/a
 w: file:///home/runner/work/New-apk/New-apk/node_modules/@capacitor/filesystem/android/src/main/kotlin/com/capacitorjs/plugins/filesystem/LegacyFilesystemImplementation.kt:152:21 Unnecessary non-null assertion (!!) on a non-null receiver of type Boolean
 
 > Task :capacitor-filesystem:compileDebugJavaWithJavac NO-SOURCE
-> Task :capacitor-filesystem:bundleLibCompileToJarDebug
 > Task :capacitor-filesystem:bundleLibRuntimeToJarDebug
+> Task :capacitor-filesystem:bundleLibCompileToJarDebug
 > Task :capacitor-filesystem:processDebugJavaRes
 > Task :app:compileDebugJavaWithJavac
 > Task :app:dexBuilderDebug
 > Task :app:mergeDebugGlobalSynthetics
 > Task :capacitor-filesystem:bundleLibRuntimeToDirDebug
 > Task :capacitor-filesystem:extractDebugAnnotations
-> Task :app:mergeProjectDexDebug
 > Task :capacitor-filesystem:mergeDebugGeneratedProguardFiles
 > Task :capacitor-filesystem:mergeDebugConsumerProguardFiles
+> Task :app:mergeProjectDexDebug
 > Task :capacitor-filesystem:mergeDebugJavaResource
 > Task :capacitor-filesystem:syncDebugLibJars
 > Task :capacitor-filesystem:bundleDebugAar
@@ -380,5 +380,5 @@ w: file:///home/runner/work/New-apk/New-apk/node_modules/@capacitor/filesystem/a
 > Task :app:assembleDebug
 [Incubating] Problems report is available at: file:///home/runner/work/New-apk/New-apk/android/build/reports/problems/problems-report.html
 
-BUILD SUCCESSFUL in 35s
+BUILD SUCCESSFUL in 39s
 270 actionable tasks: 260 executed, 10 up-to-date
