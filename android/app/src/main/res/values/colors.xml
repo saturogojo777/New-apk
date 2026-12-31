@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Canvas = #0A0E14 synced to CSS var(--canvas) — no flash -->
+    <!-- Canvas 0A0E14 synced to CSS var canvas no flash -->
     <color name="splash_background">#F7F8FA</color>
     <color name="splash_background_night">#0A0E14</color>
     <color name="canvas_dark">#0A0E14</color>
