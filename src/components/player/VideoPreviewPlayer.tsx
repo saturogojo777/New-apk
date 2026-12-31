@@ -1,4 +1,5 @@
 import React from 'react';
+import { hapticSelection } from '../../lib/haptics';
 
 export type TranscriptLine = { startMs: number; endMs: number; text: string };
 
@@ -10,31 +11,39 @@ type Props = {
 };
 
 /**
- * PR4: Exact-Second Jump Player (06+07)
- * - <video> with tappable transcript lines → seek to startMs/1000
- * - Landscape fullscreen toggle ONLY inside this player, rest of app stays portrait 9:16
+ * Clip Brain — Dark Studio Player (9:16)
+ * - 9:16 container, cyan seek/timestamp, crisp controls
+ * - Fullscreen landscape toggle ONLY inside player
+ * - Transcript seek: video.currentTime = startMs / 1000, active cyan highlight + haptic
  */
 export function VideoPreviewPlayer({ src, poster, lines }: Props) {
   const videoRef = React.useRef<HTMLVideoElement>(null);
   const [isFullscreen, setIsFullscreen] = React.useState(false);
   const [currentMs, setCurrentMs] = React.useState(0);
+  const [durationMs, setDurationMs] = React.useState(0);
+  const [isPlaying, setIsPlaying] = React.useState(false);
   const containerRef = React.useRef<HTMLDivElement>(null);
 
   function seekTo(ms: number) {
+    void hapticSelection();
     if (videoRef.current) {
       videoRef.current.currentTime = ms / 1000;
       videoRef.current.play().catch(() => {});
     }
   }
 
+  function togglePlay() {
+    const v = videoRef.current;
+    if (!v) return;
+    if (v.paused) v.play().catch(() => {});
+    else v.pause();
+  }
+
   function toggleFullscreen() {
     if (!containerRef.current) return;
     if (!isFullscreen) {
-      if (containerRef.current.requestFullscreen) {
-        containerRef.current.requestFullscreen().catch(() => {});
-      }
+      if (containerRef.current.requestFullscreen) containerRef.current.requestFullscreen().catch(() => {});
       setIsFullscreen(true);
-      // Landscape only inside player: try to lock orientation if available
       try {
         const so = (screen as unknown as { orientation?: { lock: (o: string) => Promise<void> } })?.orientation;
         so?.lock('landscape').catch(() => {});
@@ -53,34 +62,84 @@ export function VideoPreviewPlayer({ src, poster, lines }: Props) {
     const v = videoRef.current;
     if (!v) return;
     const onTime = () => setCurrentMs(Math.floor(v.currentTime * 1000));
+    const onDur = () => setDurationMs(Math.floor((v.duration || 0) * 1000));
+    const onPlay = () => setIsPlaying(true);
+    const onPause = () => setIsPlaying(false);
     v.addEventListener('timeupdate', onTime);
-    return () => v.removeEventListener('timeupdate', onTime);
+    v.addEventListener('loadedmetadata', onDur);
+    v.addEventListener('play', onPlay);
+    v.addEventListener('pause', onPause);
+    return () => {
+      v.removeEventListener('timeupdate', onTime);
+      v.removeEventListener('loadedmetadata', onDur);
+      v.removeEventListener('play', onPlay);
+      v.removeEventListener('pause', onPause);
+    };
   }, []);
+
+  const progress = durationMs ? (currentMs / durationMs) * 100 : 0;
 
   return (
     <div ref={containerRef} className={`bg-surface rounded-2xl overflow-hidden border border-border ${isFullscreen ? 'fixed inset-0 z-50 rounded-none' : ''}`}>
-      <div className={`relative bg-canvas ${isFullscreen ? 'h-[60vh]' : 'aspect-[9/16] max-h-[50vh]'}`}>
+      {/* Player — 9:16 dark studio, rest of app stays portrait */}
+      <div className={`relative bg-black ${isFullscreen ? 'h-[58vh]' : 'aspect-[9/16] max-h-[52vh]'}`}>
         <video
           ref={videoRef}
           src={src}
           poster={poster}
-          controls
           playsInline
           preload="metadata"
-          className="w-full h-full object-contain"
+          className="w-full h-full object-contain bg-black"
+          onClick={togglePlay}
         />
+        {/* Top scrim */}
+        <div className="absolute top-0 inset-x-0 h-12 bg-gradient-to-b from-black/60 to-transparent pointer-events-none" />
+        <div className="absolute top-2 left-2 bg-black/60 backdrop-blur text-white text-[10px] font-mono px-2 py-1 rounded-full border border-white/10">
+          {isFullscreen ? '● Landscape • fullscreen' : '9:16 • Portrait locked'}
+        </div>
+        {/* Center play/pause */}
+        <button
+          onClick={togglePlay}
+          className="absolute inset-0 flex items-center justify-center pressable"
+          aria-label={isPlaying ? 'Pause' : 'Play'}
+        >
+          <span className={`w-12 h-12 rounded-full bg-black/50 backdrop-blur border border-white/20 flex items-center justify-center text-white transition-opacity ${isPlaying ? 'opacity-0 hover:opacity-100' : 'opacity-100'}`}>
+            {isPlaying ? '❚❚' : '▶'}
+          </span>
+        </button>
+        {/* Bottom controls — cyan seek */}
+        <div className="absolute bottom-0 inset-x-0 p-2 bg-gradient-to-t from-black/70 via-black/30 to-transparent">
+          <div className="flex items-center gap-2">
+            <button onClick={togglePlay} className="w-8 h-8 rounded-full bg-white/15 backdrop-blur border border-white/20 text-white flex items-center justify-center pressable flex-shrink-0">
+              <span className="text-[10px]">{isPlaying ? '❚❚' : '▶'}</span>
+            </button>
+            <div className="flex-1 h-1 bg-white/20 rounded-full overflow-hidden relative">
+              <div className="h-1 bg-accent-cyan rounded-full transition-all duration-100" style={{ width: `${progress}%` }} />
+              <div className="absolute top-1/2 -translate-y-1/2 w-2.5 h-2.5 rounded-full bg-accent-cyan shadow-sm border border-white/30" style={{ left: `calc(${progress}% - 5px)` }} />
+            </div>
+            <span className="text-white text-[10px] font-mono bg-black/40 px-1.5 py-0.5 rounded">
+              {String(Math.floor(currentMs / 1000.0 / 60)).padStart(2, '0')}:{(Math.floor((currentMs / 1000) % 60)).toString().padStart(2, '0')}
+            </span>
+          </div>
+        </div>
         <button
           onClick={toggleFullscreen}
-          className="touch-target absolute bottom-2 right-2 w-9 h-9 rounded-full bg-canvas/80 text-white border border-border flex items-center justify-center pressable"
+          className="touch-target absolute bottom-12 right-2 w-8 h-8 rounded-full bg-black/50 backdrop-blur border border-white/20 text-white flex items-center justify-center pressable"
           aria-label={isFullscreen ? 'Exit fullscreen' : 'Fullscreen landscape'}
         >
           <span className="text-xs">{isFullscreen ? '⤢' : '⛶'}</span>
         </button>
-        {!isFullscreen && <div className="absolute top-2 left-2 bg-canvas/80 text-muted text-[10px] px-2 py-1 rounded-full border border-border">Portrait locked • fullscreen only here</div>}
       </div>
+
+      {/* Transcript — active cyan highlight */}
       <div className="p-3">
-        <div className="text-white text-sm font-medium">Transcript • tap to jump</div>
-        <div className="text-muted text-[11px]">Exact-second seek • {lines.length} segments • {isFullscreen ? 'landscape fullscreen ON' : 'portrait 9:16'}</div>
+        <div className="flex items-center justify-between">
+          <div className="text-text-primary text-sm font-semibold flex items-center gap-2">
+            Transcript <span className="bg-accent-magenta text-white text-[9px] px-1.5 py-0.5 rounded-full">CC</span>
+          </div>
+          <span className="text-text-tertiary text-[11px]">{lines.length} segments • tap to seek</span>
+        </div>
+        <div className="text-text-tertiary text-[11px]">Exact-second seek • video.currentTime = startMs / 1000</div>
         <div className="mt-2 flex flex-col gap-1.5 max-h-48 overflow-auto">
           {lines.map((line, i) => {
             const active = currentMs >= line.startMs && currentMs < line.endMs;
@@ -90,16 +149,16 @@ export function VideoPreviewPlayer({ src, poster, lines }: Props) {
               <button
                 key={i}
                 onClick={() => seekTo(line.startMs)}
-                className={`touch-target text-left px-3 py-2 rounded-xl text-xs flex gap-2 pressable ${active ? 'bg-white text-canvas' : 'bg-canvas text-white border border-border'}`}
+                className={`touch-target text-left px-3 py-2.5 rounded-xl text-xs flex gap-2 pressable min-h-[44px] transition-colors ${active ? 'bg-accent-cyan text-[#0A0E14] font-medium' : 'bg-canvas text-text-primary border border-border'}`}
               >
-                <span className={`text-[11px] font-mono ${active ? 'text-canvas' : 'text-muted'}`}>{mm}:{ss}</span>
-                <span className="flex-1">{line.text}</span>
+                <span className={`text-[11px] font-mono flex-shrink-0 ${active ? 'text-[#0A0E14]/70' : 'text-text-secondary'}`}>{mm}:{ss}</span>
+                <span className="flex-1 leading-snug">{line.text}</span>
+                {active && <span className="w-1.5 h-1.5 rounded-full bg-[#0A0E14] self-center flex-shrink-0" aria-hidden />}
               </button>
             );
           })}
-          {lines.length === 0 && <div className="text-muted text-xs py-2">No transcript — run STT (auto/ur/en) to generate timestamps.</div>}
+          {lines.length === 0 && <div className="text-text-secondary text-xs py-3 text-center">No transcript — run STT to generate timestamps.</div>}
         </div>
-        <div className="text-muted text-[10px] mt-2">Real-device: sherpa-onnx AAR (MIT) → 16kHz mono PCM via MediaExtractor/MediaCodec. Sandbox shows mock.</div>
       </div>
     </div>
   );
