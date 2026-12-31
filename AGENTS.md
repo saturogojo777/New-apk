@@ -60,3 +60,11 @@
 
 - If a task spans skills, read all matching files before writing code.
 - Follow the playbooks as defaults; deviate only with a written reason in the PR.
+
+## 7. Design & Audit Rules (Record_2026-12-31-11-03-43 — 11 verified bugs, zero guesswork)
+
+- Always read `DESIGN.md` before writing UI code; follow exact numbers verbatim — never guess.
+- **One screen, one PR** — never redesign the whole app at once.
+- **NO fake mocks on native Android:** no fake `Indexing 42/100` timers, no fake `Add to Bin 3` when `clips.length === 0`, no fake `42 MB / 200 MB` numbers, no dead `Open demo bin →` button leading to `Bin not found`. Gate web fallbacks behind `!Capacitor.isNativePlatform()`.
+- **Real Permissions:** wire `READ_MEDIA_VIDEO` (API 33+) / `READ_EXTERNAL_STORAGE` (API ≤32) + SAF `ACTION_OPEN_DOCUMENT_TREE` on `Grant Access` / `Pick Folder`. Never request `MANAGE_EXTERNAL_STORAGE`.
+- Keep zero GPL/AGPL (`check:licenses`), `check:bloat < 600 KB`, `abiFilters 'arm64-v8a'`, Drive files strictly **≤ 9 MB**, and honest CI vs real-phone reporting.
