@@ -1,157 +1,155 @@
--rw-r--r-- 1 runner runner 11M Dec 30 16:49 app-debug.apk
-{"apk":"./android/app/build/outputs/apk/debug/app-debug.apk","bytes":10841205,"human":"11M","mb":"10.34"}
+app-debug.apk missing
+{"error":"apk not found","run":"52885824839","head_sha":"f61353a05353dde2dc06d7ede570c03a34a28285"}
 
--rw-r--r-- 1 runner runner 11M Dec 30 16:49 ./app-debug.apk
--rw-r--r-- 1 runner runner 11M Dec 30 16:49 ./android/app/build/outputs/apk/debug/app-debug.apk
 --- gradle.log tail 150 ---
-> Task :capacitor-splash-screen:packageDebugAssets
-> Task :capacitor-status-bar:mergeDebugShaders
-> Task :capacitor-status-bar:compileDebugShaders NO-SOURCE
-> Task :capacitor-status-bar:generateDebugAssets UP-TO-DATE
-> Task :capacitor-status-bar:packageDebugAssets
-> Task :app:mergeDebugAssets
-> Task :capacitor-splash-screen:bundleLibRuntimeToJarDebug
-> Task :capacitor-status-bar:bundleLibRuntimeToJarDebug
-> Task :app:compressDebugAssets
-> Task :capacitor-community-sqlite:bundleLibRuntimeToJarDebug
-> Task :capacitor-android:bundleLibRuntimeToJarDebug
-> Task :capacitor-cordova-android-plugins:bundleLibRuntimeToJarDebug
-> Task :app:desugarDebugFileDependencies
-> Task :app:processDebugJavaRes NO-SOURCE
-> Task :capacitor-android:processDebugJavaRes NO-SOURCE
-> Task :capacitor-community-sqlite:processDebugJavaRes
-> Task :capacitor-cordova-android-plugins:processDebugJavaRes NO-SOURCE
-> Task :capacitor-splash-screen:processDebugJavaRes NO-SOURCE
-> Task :capacitor-status-bar:processDebugJavaRes NO-SOURCE
-> Task :app:checkDebugDuplicateClasses
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.call(DefaultBuildOperationRunner.java:53)
+	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter.execute(EventFiringTaskExecuter.java:52)
+	at org.gradle.execution.plan.LocalTaskNodeExecutor.execute(LocalTaskNodeExecutor.java:42)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$InvokeNodeExecutorsAction.execute(DefaultTaskExecutionGraph.java:331)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$InvokeNodeExecutorsAction.execute(DefaultTaskExecutionGraph.java:318)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$BuildOperationAwareExecutionAction.lambda$execute$0(DefaultTaskExecutionGraph.java:314)
+	at org.gradle.internal.operations.CurrentBuildOperationRef.with(CurrentBuildOperationRef.java:85)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$BuildOperationAwareExecutionAction.execute(DefaultTaskExecutionGraph.java:314)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$BuildOperationAwareExecutionAction.execute(DefaultTaskExecutionGraph.java:303)
+	at org.gradle.execution.plan.DefaultPlanExecutor$ExecutorWorker.execute(DefaultPlanExecutor.java:459)
+	at org.gradle.execution.plan.DefaultPlanExecutor$ExecutorWorker.run(DefaultPlanExecutor.java:376)
+	at org.gradle.internal.concurrent.ExecutorPolicy$CatchAndRecordFailures.onExecute(ExecutorPolicy.java:64)
+	at org.gradle.internal.concurrent.AbstractManagedExecutor$1.run(AbstractManagedExecutor.java:48)
+Caused by: com.android.build.gradle.tasks.ResourceException: /home/runner/work/New-apk/New-apk/android/app/src/main/res/values/colors.xml:3:47: Error: The string "--" is not permitted within comments.
+	at com.android.build.gradle.tasks.MergeResources.doFullTaskAction(MergeResources.kt:328)
+	at com.android.build.gradle.tasks.MergeResources.doTaskAction(MergeResources.kt:357)
+	at com.android.build.gradle.internal.tasks.NewIncrementalTask$taskAction$$inlined$recordTaskAction$1.invoke(BaseTask.kt:82)
+	at com.android.build.gradle.internal.tasks.Blocks.recordSpan(Blocks.java:51)
+	at com.android.build.gradle.internal.tasks.NewIncrementalTask.taskAction(NewIncrementalTask.kt:46)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at org.gradle.internal.reflect.JavaMethod.invoke(JavaMethod.java:125)
+	at org.gradle.api.internal.project.taskfactory.IncrementalTaskAction.doExecute(IncrementalTaskAction.java:45)
+	at org.gradle.api.internal.project.taskfactory.StandardTaskAction.execute(StandardTaskAction.java:51)
+	at org.gradle.api.internal.project.taskfactory.IncrementalTaskAction.execute(IncrementalTaskAction.java:26)
+	at org.gradle.api.internal.project.taskfactory.StandardTaskAction.execute(StandardTaskAction.java:29)
+	at org.gradle.api.internal.tasks.execution.TaskExecution$3.run(TaskExecution.java:244)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$1.execute(DefaultBuildOperationRunner.java:29)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$1.execute(DefaultBuildOperationRunner.java:26)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:66)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:59)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:166)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:59)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.run(DefaultBuildOperationRunner.java:47)
+	at org.gradle.api.internal.tasks.execution.TaskExecution.executeAction(TaskExecution.java:229)
+	at org.gradle.api.internal.tasks.execution.TaskExecution.executeActions(TaskExecution.java:212)
+	at org.gradle.api.internal.tasks.execution.TaskExecution.executeWithPreviousOutputFiles(TaskExecution.java:195)
+	at org.gradle.api.internal.tasks.execution.TaskExecution.execute(TaskExecution.java:162)
+	at org.gradle.internal.execution.steps.ExecuteStep.executeInternal(ExecuteStep.java:105)
+	at org.gradle.internal.execution.steps.ExecuteStep.access$000(ExecuteStep.java:44)
+	at org.gradle.internal.execution.steps.ExecuteStep$1.call(ExecuteStep.java:59)
+	at org.gradle.internal.execution.steps.ExecuteStep$1.call(ExecuteStep.java:56)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:209)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:204)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:66)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:59)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:166)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:59)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.call(DefaultBuildOperationRunner.java:53)
+	at org.gradle.internal.execution.steps.ExecuteStep.execute(ExecuteStep.java:56)
+	at org.gradle.internal.execution.steps.ExecuteStep.execute(ExecuteStep.java:44)
+	at org.gradle.internal.execution.steps.CancelExecutionStep.execute(CancelExecutionStep.java:42)
+	at org.gradle.internal.execution.steps.TimeoutStep.executeWithoutTimeout(TimeoutStep.java:75)
+	at org.gradle.internal.execution.steps.TimeoutStep.execute(TimeoutStep.java:55)
+	at org.gradle.internal.execution.steps.PreCreateOutputParentsStep.execute(PreCreateOutputParentsStep.java:50)
+	at org.gradle.internal.execution.steps.PreCreateOutputParentsStep.execute(PreCreateOutputParentsStep.java:28)
+	at org.gradle.internal.execution.steps.RemovePreviousOutputsStep.execute(RemovePreviousOutputsStep.java:67)
+	at org.gradle.internal.execution.steps.RemovePreviousOutputsStep.execute(RemovePreviousOutputsStep.java:37)
+	at org.gradle.internal.execution.steps.BroadcastChangingOutputsStep.execute(BroadcastChangingOutputsStep.java:61)
+	at org.gradle.internal.execution.steps.BroadcastChangingOutputsStep.execute(BroadcastChangingOutputsStep.java:26)
+	at org.gradle.internal.execution.steps.CaptureOutputsAfterExecutionStep.execute(CaptureOutputsAfterExecutionStep.java:69)
+	at org.gradle.internal.execution.steps.CaptureOutputsAfterExecutionStep.execute(CaptureOutputsAfterExecutionStep.java:46)
+	at org.gradle.internal.execution.steps.ResolveInputChangesStep.execute(ResolveInputChangesStep.java:40)
+	at org.gradle.internal.execution.steps.ResolveInputChangesStep.execute(ResolveInputChangesStep.java:29)
+	at org.gradle.internal.execution.steps.BuildCacheStep.executeWithoutCache(BuildCacheStep.java:189)
+	at org.gradle.internal.execution.steps.BuildCacheStep.lambda$execute$1(BuildCacheStep.java:75)
+	at org.gradle.internal.Either$Right.fold(Either.java:175)
+	at org.gradle.internal.execution.caching.CachingState.fold(CachingState.java:62)
+	at org.gradle.internal.execution.steps.BuildCacheStep.execute(BuildCacheStep.java:73)
+	at org.gradle.internal.execution.steps.BuildCacheStep.execute(BuildCacheStep.java:48)
+	at org.gradle.internal.execution.steps.StoreExecutionStateStep.execute(StoreExecutionStateStep.java:46)
+	at org.gradle.internal.execution.steps.StoreExecutionStateStep.execute(StoreExecutionStateStep.java:35)
+	at org.gradle.internal.execution.steps.SkipUpToDateStep.executeBecause(SkipUpToDateStep.java:75)
+	at org.gradle.internal.execution.steps.SkipUpToDateStep.lambda$execute$2(SkipUpToDateStep.java:53)
+	at org.gradle.internal.execution.steps.SkipUpToDateStep.execute(SkipUpToDateStep.java:53)
+	at org.gradle.internal.execution.steps.SkipUpToDateStep.execute(SkipUpToDateStep.java:35)
+	at org.gradle.internal.execution.steps.legacy.MarkSnapshottingInputsFinishedStep.execute(MarkSnapshottingInputsFinishedStep.java:37)
+	at org.gradle.internal.execution.steps.legacy.MarkSnapshottingInputsFinishedStep.execute(MarkSnapshottingInputsFinishedStep.java:27)
+	at org.gradle.internal.execution.steps.ResolveIncrementalCachingStateStep.executeDelegate(ResolveIncrementalCachingStateStep.java:49)
+	at org.gradle.internal.execution.steps.ResolveIncrementalCachingStateStep.executeDelegate(ResolveIncrementalCachingStateStep.java:27)
+	at org.gradle.internal.execution.steps.AbstractResolveCachingStateStep.execute(AbstractResolveCachingStateStep.java:71)
+	at org.gradle.internal.execution.steps.AbstractResolveCachingStateStep.execute(AbstractResolveCachingStateStep.java:39)
+	at org.gradle.internal.execution.steps.ResolveChangesStep.execute(ResolveChangesStep.java:65)
+	at org.gradle.internal.execution.steps.ResolveChangesStep.execute(ResolveChangesStep.java:36)
+	at org.gradle.internal.execution.steps.ValidateStep.execute(ValidateStep.java:107)
+	at org.gradle.internal.execution.steps.ValidateStep.execute(ValidateStep.java:56)
+	at org.gradle.internal.execution.steps.AbstractCaptureStateBeforeExecutionStep.execute(AbstractCaptureStateBeforeExecutionStep.java:64)
+	at org.gradle.internal.execution.steps.AbstractCaptureStateBeforeExecutionStep.execute(AbstractCaptureStateBeforeExecutionStep.java:43)
+	at org.gradle.internal.execution.steps.AbstractSkipEmptyWorkStep.executeWithNonEmptySources(AbstractSkipEmptyWorkStep.java:125)
+	at org.gradle.internal.execution.steps.AbstractSkipEmptyWorkStep.execute(AbstractSkipEmptyWorkStep.java:56)
+	at org.gradle.internal.execution.steps.AbstractSkipEmptyWorkStep.execute(AbstractSkipEmptyWorkStep.java:36)
+	at org.gradle.internal.execution.steps.legacy.MarkSnapshottingInputsStartedStep.execute(MarkSnapshottingInputsStartedStep.java:38)
+	at org.gradle.internal.execution.steps.LoadPreviousExecutionStateStep.execute(LoadPreviousExecutionStateStep.java:36)
+	at org.gradle.internal.execution.steps.LoadPreviousExecutionStateStep.execute(LoadPreviousExecutionStateStep.java:23)
+	at org.gradle.internal.execution.steps.HandleStaleOutputsStep.execute(HandleStaleOutputsStep.java:75)
+	at org.gradle.internal.execution.steps.HandleStaleOutputsStep.execute(HandleStaleOutputsStep.java:41)
+	at org.gradle.internal.execution.steps.AssignMutableWorkspaceStep.lambda$execute$0(AssignMutableWorkspaceStep.java:35)
+	at org.gradle.api.internal.tasks.execution.TaskExecution$4.withWorkspace(TaskExecution.java:289)
+	at org.gradle.internal.execution.steps.AssignMutableWorkspaceStep.execute(AssignMutableWorkspaceStep.java:31)
+	at org.gradle.internal.execution.steps.AssignMutableWorkspaceStep.execute(AssignMutableWorkspaceStep.java:22)
+	at org.gradle.internal.execution.steps.ChoosePipelineStep.execute(ChoosePipelineStep.java:40)
+	at org.gradle.internal.execution.steps.ChoosePipelineStep.execute(ChoosePipelineStep.java:23)
+	at org.gradle.internal.execution.steps.ExecuteWorkBuildOperationFiringStep.lambda$execute$2(ExecuteWorkBuildOperationFiringStep.java:67)
+	at org.gradle.internal.execution.steps.ExecuteWorkBuildOperationFiringStep.execute(ExecuteWorkBuildOperationFiringStep.java:67)
+	at org.gradle.internal.execution.steps.ExecuteWorkBuildOperationFiringStep.execute(ExecuteWorkBuildOperationFiringStep.java:39)
+	at org.gradle.internal.execution.steps.IdentityCacheStep.execute(IdentityCacheStep.java:46)
+	at org.gradle.internal.execution.steps.IdentityCacheStep.execute(IdentityCacheStep.java:34)
+	at org.gradle.internal.execution.steps.IdentifyStep.execute(IdentifyStep.java:48)
+	at org.gradle.internal.execution.steps.IdentifyStep.execute(IdentifyStep.java:35)
+	at org.gradle.internal.execution.impl.DefaultExecutionEngine$1.execute(DefaultExecutionEngine.java:61)
+	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.executeIfValid(ExecuteActionsTaskExecuter.java:127)
+	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.execute(ExecuteActionsTaskExecuter.java:116)
+	at org.gradle.api.internal.tasks.execution.FinalizePropertiesTaskExecuter.execute(FinalizePropertiesTaskExecuter.java:46)
+	at org.gradle.api.internal.tasks.execution.ResolveTaskExecutionModeExecuter.execute(ResolveTaskExecutionModeExecuter.java:51)
+	at org.gradle.api.internal.tasks.execution.SkipTaskWithNoActionsExecuter.execute(SkipTaskWithNoActionsExecuter.java:57)
+	at org.gradle.api.internal.tasks.execution.SkipOnlyIfTaskExecuter.execute(SkipOnlyIfTaskExecuter.java:74)
+	at org.gradle.api.internal.tasks.execution.CatchExceptionTaskExecuter.execute(CatchExceptionTaskExecuter.java:36)
+	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter$1.executeTask(EventFiringTaskExecuter.java:77)
+	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter$1.call(EventFiringTaskExecuter.java:55)
+	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter$1.call(EventFiringTaskExecuter.java:52)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:209)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:204)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:66)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:59)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:166)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:59)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.call(DefaultBuildOperationRunner.java:53)
+	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter.execute(EventFiringTaskExecuter.java:52)
+	at org.gradle.execution.plan.LocalTaskNodeExecutor.execute(LocalTaskNodeExecutor.java:42)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$InvokeNodeExecutorsAction.execute(DefaultTaskExecutionGraph.java:331)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$InvokeNodeExecutorsAction.execute(DefaultTaskExecutionGraph.java:318)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$BuildOperationAwareExecutionAction.lambda$execute$0(DefaultTaskExecutionGraph.java:314)
+	at org.gradle.internal.operations.CurrentBuildOperationRef.with(CurrentBuildOperationRef.java:85)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$BuildOperationAwareExecutionAction.execute(DefaultTaskExecutionGraph.java:314)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$BuildOperationAwareExecutionAction.execute(DefaultTaskExecutionGraph.java:303)
+	at org.gradle.execution.plan.DefaultPlanExecutor$ExecutorWorker.execute(DefaultPlanExecutor.java:459)
+	at org.gradle.execution.plan.DefaultPlanExecutor$ExecutorWorker.run(DefaultPlanExecutor.java:376)
+	at org.gradle.internal.concurrent.ExecutorPolicy$CatchAndRecordFailures.onExecute(ExecutorPolicy.java:64)
+	at org.gradle.internal.concurrent.AbstractManagedExecutor$1.run(AbstractManagedExecutor.java:48)
+Caused by: /home/runner/work/New-apk/New-apk/android/app/src/main/res/values/colors.xml:3:47: Error: The string "--" is not permitted within comments.
+	at com.android.ide.common.resources.MergingException.throwIfNonEmpty(MergingException.java:170)
+	at com.android.ide.common.resources.DataSet.loadFromFiles(DataSet.java:272)
+	at com.android.ide.common.resources.DataSet.loadFromFiles(DataSet.java:243)
+	at com.android.build.gradle.tasks.MergeResources$doFullTaskAction$1$1$1.invoke(MergeResources.kt:278)
+	at com.android.build.gradle.internal.tasks.Blocks.recordSpan(Blocks.java:51)
+	at com.android.build.gradle.tasks.MergeResources.doFullTaskAction(MergeResources.kt:272)
+	... 123 more
 
-> Task :capacitor-filesystem:compileDebugKotlin
-w: file:///home/runner/work/New-apk/New-apk/node_modules/@capacitor/filesystem/android/src/main/kotlin/com/capacitorjs/plugins/filesystem/FilesystemPlugin.kt:335:31 'downloadFile(PluginCall): Unit' is deprecated. Use @capacitor/file-transfer plugin instead
-w: file:///home/runner/work/New-apk/New-apk/node_modules/@capacitor/filesystem/android/src/main/kotlin/com/capacitorjs/plugins/filesystem/LegacyFilesystemImplementation.kt:66:29 Type mismatch: inferred type is String? but String was expected
-w: file:///home/runner/work/New-apk/New-apk/node_modules/@capacitor/filesystem/android/src/main/kotlin/com/capacitorjs/plugins/filesystem/LegacyFilesystemImplementation.kt:143:25 Unnecessary non-null assertion (!!) on a non-null receiver of type Boolean
-w: file:///home/runner/work/New-apk/New-apk/node_modules/@capacitor/filesystem/android/src/main/kotlin/com/capacitorjs/plugins/filesystem/LegacyFilesystemImplementation.kt:152:21 Unnecessary non-null assertion (!!) on a non-null receiver of type Boolean
 
-> Task :capacitor-filesystem:compileDebugJavaWithJavac NO-SOURCE
-> Task :capacitor-filesystem:bundleLibCompileToJarDebug
-> Task :capacitor-filesystem:bundleLibRuntimeToJarDebug
-> Task :app:compileDebugJavaWithJavac
-> Task :app:dexBuilderDebug
-> Task :capacitor-filesystem:processDebugJavaRes
-> Task :app:mergeDebugGlobalSynthetics
-> Task :capacitor-splash-screen:bundleLibRuntimeToDirDebug
-> Task :capacitor-filesystem:bundleLibRuntimeToDirDebug
-> Task :capacitor-status-bar:bundleLibRuntimeToDirDebug
-> Task :capacitor-community-sqlite:bundleLibRuntimeToDirDebug
-> Task :capacitor-android:bundleLibRuntimeToDirDebug
-> Task :app:mergeDebugJavaResource
-> Task :capacitor-cordova-android-plugins:bundleLibRuntimeToDirDebug
-> Task :app:mergeProjectDexDebug
-> Task :app:mergeDebugJniLibFolders
-> Task :capacitor-android:mergeDebugJniLibFolders
-> Task :capacitor-android:mergeDebugNativeLibs NO-SOURCE
-> Task :capacitor-android:copyDebugJniLibsProjectOnly
-> Task :capacitor-community-sqlite:mergeDebugJniLibFolders
-> Task :capacitor-community-sqlite:mergeDebugNativeLibs NO-SOURCE
-> Task :capacitor-community-sqlite:copyDebugJniLibsProjectOnly
-> Task :capacitor-cordova-android-plugins:mergeDebugJniLibFolders
-> Task :capacitor-cordova-android-plugins:mergeDebugNativeLibs NO-SOURCE
-> Task :capacitor-cordova-android-plugins:copyDebugJniLibsProjectOnly
-> Task :capacitor-filesystem:mergeDebugJniLibFolders
-> Task :capacitor-filesystem:mergeDebugNativeLibs NO-SOURCE
-> Task :capacitor-filesystem:copyDebugJniLibsProjectOnly
-> Task :capacitor-splash-screen:mergeDebugJniLibFolders
-> Task :capacitor-splash-screen:mergeDebugNativeLibs NO-SOURCE
-> Task :capacitor-splash-screen:copyDebugJniLibsProjectOnly
-> Task :capacitor-status-bar:mergeDebugJniLibFolders
-> Task :capacitor-status-bar:mergeDebugNativeLibs NO-SOURCE
-> Task :capacitor-status-bar:copyDebugJniLibsProjectOnly
-> Task :app:mergeExtDexDebug
-> Task :app:mergeDebugNativeLibs
-> Task :app:validateSigningDebug
-> Task :app:writeDebugAppMetadata
-> Task :app:writeDebugSigningConfigVersions
-> Task :capacitor-android:stripDebugDebugSymbols NO-SOURCE
-> Task :capacitor-android:copyDebugJniLibsProjectAndLocalJars
-> Task :app:mergeLibDexDebug
-
-> Task :app:stripDebugDebugSymbols
-Unable to strip the following libraries, packaging them as they are: libsqlcipher.so.
-
-> Task :capacitor-android:extractDebugAnnotations
-> Task :capacitor-android:extractDeepLinksForAarDebug
-> Task :capacitor-android:mergeDebugGeneratedProguardFiles
-> Task :capacitor-android:mergeDebugConsumerProguardFiles
-> Task :capacitor-android:prepareDebugArtProfile
-> Task :capacitor-android:prepareLintJarForPublish
-> Task :capacitor-community-sqlite:stripDebugDebugSymbols NO-SOURCE
-> Task :capacitor-android:mergeDebugJavaResource
-> Task :capacitor-community-sqlite:copyDebugJniLibsProjectAndLocalJars
-> Task :capacitor-android:syncDebugLibJars
-> Task :capacitor-android:bundleDebugAar
-> Task :capacitor-android:assembleDebug
-> Task :capacitor-community-sqlite:extractDebugAnnotations
-> Task :capacitor-community-sqlite:extractDeepLinksForAarDebug
-> Task :capacitor-community-sqlite:mergeDebugGeneratedProguardFiles
-> Task :capacitor-community-sqlite:mergeDebugConsumerProguardFiles
-> Task :capacitor-community-sqlite:prepareDebugArtProfile
-> Task :capacitor-community-sqlite:prepareLintJarForPublish
-> Task :capacitor-cordova-android-plugins:stripDebugDebugSymbols NO-SOURCE
-> Task :capacitor-community-sqlite:mergeDebugJavaResource
-> Task :capacitor-cordova-android-plugins:copyDebugJniLibsProjectAndLocalJars
-> Task :capacitor-community-sqlite:syncDebugLibJars
-> Task :capacitor-community-sqlite:bundleDebugAar
-> Task :capacitor-community-sqlite:assembleDebug
-> Task :capacitor-cordova-android-plugins:extractDebugAnnotations
-> Task :app:packageDebug
-> Task :app:createDebugApkListingFileRedirect
-> Task :app:assembleDebug
-> Task :capacitor-cordova-android-plugins:extractDeepLinksForAarDebug
-> Task :capacitor-cordova-android-plugins:mergeDebugGeneratedProguardFiles
-> Task :capacitor-cordova-android-plugins:mergeDebugConsumerProguardFiles
-> Task :capacitor-cordova-android-plugins:prepareDebugArtProfile
-> Task :capacitor-cordova-android-plugins:prepareLintJarForPublish
-> Task :capacitor-filesystem:stripDebugDebugSymbols NO-SOURCE
-> Task :capacitor-cordova-android-plugins:mergeDebugJavaResource
-> Task :capacitor-filesystem:copyDebugJniLibsProjectAndLocalJars
-> Task :capacitor-cordova-android-plugins:syncDebugLibJars
-> Task :capacitor-cordova-android-plugins:bundleDebugAar
-> Task :capacitor-cordova-android-plugins:assembleDebug
-> Task :capacitor-filesystem:extractDebugAnnotations
-> Task :capacitor-filesystem:extractDeepLinksForAarDebug
-> Task :capacitor-filesystem:mergeDebugGeneratedProguardFiles
-> Task :capacitor-filesystem:mergeDebugConsumerProguardFiles
-> Task :capacitor-filesystem:prepareDebugArtProfile
-> Task :capacitor-filesystem:prepareLintJarForPublish
-> Task :capacitor-splash-screen:stripDebugDebugSymbols NO-SOURCE
-> Task :capacitor-splash-screen:copyDebugJniLibsProjectAndLocalJars
-> Task :capacitor-filesystem:mergeDebugJavaResource
-> Task :capacitor-splash-screen:extractDebugAnnotations
-> Task :capacitor-filesystem:syncDebugLibJars
-> Task :capacitor-filesystem:bundleDebugAar
-> Task :capacitor-filesystem:assembleDebug
-> Task :capacitor-splash-screen:extractDeepLinksForAarDebug
-> Task :capacitor-splash-screen:mergeDebugGeneratedProguardFiles
-> Task :capacitor-splash-screen:mergeDebugConsumerProguardFiles
-> Task :capacitor-splash-screen:prepareDebugArtProfile
-> Task :capacitor-splash-screen:prepareLintJarForPublish
-> Task :capacitor-status-bar:stripDebugDebugSymbols NO-SOURCE
-> Task :capacitor-splash-screen:mergeDebugJavaResource
-> Task :capacitor-status-bar:copyDebugJniLibsProjectAndLocalJars
-> Task :capacitor-splash-screen:syncDebugLibJars
-> Task :capacitor-splash-screen:bundleDebugAar
-> Task :capacitor-splash-screen:assembleDebug
-> Task :capacitor-status-bar:extractDebugAnnotations
-> Task :capacitor-status-bar:extractDeepLinksForAarDebug
-> Task :capacitor-status-bar:mergeDebugGeneratedProguardFiles
-> Task :capacitor-status-bar:mergeDebugConsumerProguardFiles
-> Task :capacitor-status-bar:prepareDebugArtProfile
-> Task :capacitor-status-bar:prepareLintJarForPublish
-> Task :capacitor-status-bar:mergeDebugJavaResource
-> Task :capacitor-status-bar:syncDebugLibJars
-> Task :capacitor-status-bar:bundleDebugAar
-> Task :capacitor-status-bar:assembleDebug
-[Incubating] Problems report is available at: file:///home/runner/work/New-apk/New-apk/android/build/reports/problems/problems-report.html
-
-BUILD SUCCESSFUL in 1m 2s
-212 actionable tasks: 204 executed, 8 up-to-date
-Run: https://github.com/saturogojo777/New-apk/actions/runs/52795225364
+BUILD FAILED in 15s
+48 actionable tasks: 38 executed, 10 up-to-date
+Run: https://github.com/saturogojo777/New-apk/actions/runs/52885824839
