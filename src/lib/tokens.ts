@@ -11,19 +11,20 @@ export const tokens = {
     appId: 'com.broll.clipbrain',
   },
 
-  // Colors — dark (default) + light
+  // Colors — dark (default) + light — EXACT from DESIGN.md
   color: {
     dark: {
       canvas: '#0A0E14',
       surface: '#151D28',
-      surfaceRaised: '#1E2A3A',
-      border: '#26344A',
-      borderStrong: '#2F3D56',
-      textPrimary: '#E6EDF5',
-      textSecondary: '#8B98AF',
-      textTertiary: '#6B7A94',
+      surfaceRaised: '#1C2635',
+      border: '#243041',
+      borderStrong: '#243041',
+      textPrimary: '#F1F5F9',
+      textSecondary: '#9AA4B2',
+      textTertiary: '#64748B',
       accentCyan: '#00E0FF',
-      accentCyanPressed: '#00B8D1',
+      accentCyanPressed: '#00B8D4',
+      accentCyanText: '#0A0E14',
       accentMagenta: '#FF3B9A',
       accentMagentaPressed: '#D63282',
       success: '#1DBA8A',
@@ -31,7 +32,7 @@ export const tokens = {
       danger: '#EF4444',
       overlay: 'rgba(0,0,0,0.64)',
       shimmerFrom: '#151D28',
-      shimmerTo: '#1E2A3A',
+      shimmerTo: '#1C2635',
     },
     light: {
       canvas: '#F7F8FA',
@@ -40,10 +41,11 @@ export const tokens = {
       border: '#E2E8F0',
       borderStrong: '#CBD5E1',
       textPrimary: '#0F172A',
-      textSecondary: '#64748B',
+      textSecondary: '#475569',
       textTertiary: '#94A3B8',
-      accentCyan: '#0095B6', // darker for AA on white
+      accentCyan: '#0095B6',
       accentCyanPressed: '#007A94',
+      accentCyanText: '#FFFFFF',
       accentMagenta: '#DB2777',
       accentMagentaPressed: '#B91C62',
       success: '#059669',

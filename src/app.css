@@ -2,19 +2,21 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Clip Brain — B Creator Neon Tokens */
+/* Clip Brain — DESIGN.md Exact Tokens (Option A Pro Editor Dark) */
 :root {
-  /* Dark default (canvas = app bg) */
   --canvas: #0A0E14;
   --surface: #151D28;
-  --surface-raised: #1E2A3A;
-  --border: #26344A;
-  --border-strong: #2F3D56;
-  --text-primary: #E6EDF5;
-  --text-secondary: #8B98AF;
-  --text-tertiary: #6B7A94;
+  --surface-raised: #1C2635;
+  --surface-elevated: #1C2635;
+  --border: #243041;
+  --border-strong: #243041;
+  --text-primary: #F1F5F9;
+  --text-secondary: #9AA4B2;
+  --text-tertiary: #64748B;
+  --text-muted: #64748B;
   --accent-cyan: #00E0FF;
-  --accent-cyan-pressed: #00B8D1;
+  --accent-cyan-pressed: #00B8D4;
+  --accent-cyan-text: #0A0E14;
   --accent-magenta: #FF3B9A;
   --accent-magenta-pressed: #D63282;
   --success: #1DBA8A;
@@ -22,21 +24,23 @@
   --danger: #EF4444;
   --overlay: rgba(0, 0, 0, 0.64);
   --shimmer-from: #151D28;
-  --shimmer-to: #1E2A3A;
+  --shimmer-to: #1C2635;
 }
 
-/* Light mode — via html.light or prefers-color-scheme */
 html.light {
   --canvas: #F7F8FA;
   --surface: #FFFFFF;
   --surface-raised: #FFFFFF;
+  --surface-elevated: #FFFFFF;
   --border: #E2E8F0;
   --border-strong: #CBD5E1;
   --text-primary: #0F172A;
-  --text-secondary: #64748B;
+  --text-secondary: #475569;
   --text-tertiary: #94A3B8;
+  --text-muted: #475569;
   --accent-cyan: #0095B6;
   --accent-cyan-pressed: #007A94;
+  --accent-cyan-text: #FFFFFF;
   --accent-magenta: #DB2777;
   --accent-magenta-pressed: #B91C62;
   --success: #059669;
@@ -52,13 +56,16 @@ html.light {
     --canvas: #F7F8FA;
     --surface: #FFFFFF;
     --surface-raised: #FFFFFF;
+    --surface-elevated: #FFFFFF;
     --border: #E2E8F0;
     --border-strong: #CBD5E1;
     --text-primary: #0F172A;
-    --text-secondary: #64748B;
+    --text-secondary: #475569;
     --text-tertiary: #94A3B8;
+    --text-muted: #475569;
     --accent-cyan: #0095B6;
     --accent-cyan-pressed: #007A94;
+    --accent-cyan-text: #FFFFFF;
     --accent-magenta: #DB2777;
     --accent-magenta-pressed: #B91C62;
     --success: #059669;
@@ -82,7 +89,7 @@ body {
   font-family: Inter, system-ui, -apple-system, sans-serif;
 }
 
-/* Opaque sticky top scrim */
+/* Sticky top scrim — 100% opaque var(--canvas), NO blur per DESIGN.md */
 .safe-scrim {
   position: sticky;
   top: 0;
@@ -90,7 +97,14 @@ body {
   padding-top: env(safe-area-inset-top);
   background: var(--canvas);
   border-bottom: 1px solid var(--border);
-  backdrop-filter: blur(12px);
+}
+
+/* Bottom tab — 64px + safe-area, opaque #151D28 */
+.tab-bar {
+  height: calc(64px + env(safe-area-inset-bottom));
+  padding-bottom: env(safe-area-inset-bottom);
+  background: #151D28;
+  border-top: 1px solid #243041;
 }
 
 /* Safe area bottom */

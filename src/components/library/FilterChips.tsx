@@ -4,7 +4,7 @@ const chips = ['All', '9:16', '16:9', '<5s', 'no-audio', 'night', 'bright'] as c
 
 export function FilterChips({ active, onToggle }: { active: string[]; onToggle: (c: string) => void }) {
   return (
-    <div className="flex gap-2 overflow-x-auto py-1 px-1 -mx-1 scrollbar-none snap-x snap-mandatory" role="tablist" aria-label="Filter chips">
+    <div className="flex gap-2 overflow-x-auto no-scrollbar px-4" role="tablist" aria-label="Filter chips">
       {chips.map((c) => {
         const isActive = active.includes(c);
         return (
@@ -16,9 +16,7 @@ export function FilterChips({ active, onToggle }: { active: string[]; onToggle: 
             }}
             role="tab"
             aria-selected={isActive}
-            className={`touch-target whitespace-nowrap px-3.5 py-2 rounded-full text-xs font-medium pressable snap-start transition-colors duration-150 ease-out min-h-[44px] ${
-              isActive ? 'bg-accent-cyan text-[#0A0E14] shadow-sm' : 'bg-surface text-text-secondary border border-border'
-            }`}
+            className={`inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 h-9 px-4 rounded-full text-[13px] pressable transition-colors ${isActive ? 'bg-[#00E0FF] text-[#0A0E14] font-medium' : 'bg-[#151D28] text-[#9AA4B2] border border-[#243041]'}`}
           >
             {c}
           </button>

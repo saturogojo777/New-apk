@@ -7,7 +7,6 @@ type Props = {
   onScanned: (clips: Clip[]) => void;
 };
 
-// Mock data for web/sandbox — real MediaStore on device
 const MOCK_CLIPS: Clip[] = [
   {
     id: '1',
@@ -64,13 +63,11 @@ export function VideoPicker({ onScanned }: Props) {
     setLoading(true);
     try {
       if (!isNative) {
-        // Simulate scan on web
         await new Promise((r) => setTimeout(r, 600));
         onScanned(MOCK_CLIPS);
         setPerm('granted');
         return;
       }
-      // On device: VideoMetadataPlugin.listVideos() would be called here
       const { VideoMetadataPlugin } = await import('./videoMetadataPlugin');
       const res = await VideoMetadataPlugin.listVideos();
       const mapped: Clip[] = res.videos.map((v: any) => ({
@@ -100,14 +97,12 @@ export function VideoPicker({ onScanned }: Props) {
 
   async function handlePickFolder() {
     if (!isNative) {
-      // web: just return mock
       onScanned(MOCK_CLIPS);
       return;
     }
     try {
       const { VideoMetadataPlugin } = await import('./videoMetadataPlugin');
       const res = await VideoMetadataPlugin.pickFolder();
-      // For PR1, folder pick returns videos similarly
       if (res.videos) {
         const mapped: Clip[] = res.videos.map((v: any) => ({
           id: String(v.id),
@@ -131,19 +126,13 @@ export function VideoPicker({ onScanned }: Props) {
   if (perm === 'granted') return null;
 
   return (
-    <div className="bg-surface rounded-2xl p-5 border border-border">
-      <div className="text-white font-semibold">Your B-Roll is waiting</div>
-      <p className="text-muted text-sm mt-1">We never upload — 100% on-device. Grant access to index your VID_*.mp4.</p>
-      {!isNative && <p className="text-muted text-xs mt-2 italic">Web preview: using mock clips.</p>}
-      <div className="flex gap-2 mt-4">
-        <button onClick={handleGrant} disabled={loading} className="touch-target flex-1 bg-white text-canvas rounded-xl text-sm font-medium pressable disabled:opacity-60">
-          {loading ? 'Scanning…' : 'Grant Access'}
-        </button>
-        <button onClick={handlePickFolder} className="touch-target px-4 bg-canvas text-white rounded-xl text-sm border border-border pressable">
-          Pick a Folder
-        </button>
-      </div>
-      <p className="text-muted text-[11px] mt-2">Needs READ_MEDIA_VIDEO on Android 13+ (READ_EXTERNAL_STORAGE fallback on older). No MANAGE_ALL_FILES.</p>
+    <div className="flex flex-col gap-3">
+      <button onClick={handleGrant} disabled={loading} className="touch-target w-full min-h-[44px] px-4 rounded-xl bg-[#00E0FF] text-[#0A0E14] font-semibold pressable whitespace-nowrap shrink-0 disabled:opacity-60">
+        {loading ? 'Scanning…' : 'Grant Access'}
+      </button>
+      <button onClick={handlePickFolder} className="touch-target w-full min-h-[44px] px-4 rounded-xl bg-[#151D28] text-[#F1F5F9] border border-[#243041] font-medium pressable whitespace-nowrap shrink-0">
+        Pick Folder
+      </button>
     </div>
   );
 }

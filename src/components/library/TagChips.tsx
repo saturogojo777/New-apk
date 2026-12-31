@@ -6,7 +6,7 @@ export function TagChips({ active, onToggle, counts }: { active: string[]; onTog
     .slice(0, 8);
   if (tags.length === 0) return null;
   return (
-    <div className="flex gap-2 overflow-x-auto py-1 scrollbar-none snap-x" aria-label="Tag chips">
+    <div className="flex gap-2 overflow-x-auto no-scrollbar px-4" aria-label="Tag chips">
       {tags.map(([tag, c]) => {
         const isActive = active.includes(tag);
         return (
@@ -17,11 +17,9 @@ export function TagChips({ active, onToggle, counts }: { active: string[]; onTog
               onToggle(tag);
             }}
             aria-pressed={isActive}
-            className={`touch-target whitespace-nowrap px-3 py-1.5 rounded-full text-xs pressable transition-colors snap-start min-h-[44px] ${
-              isActive ? 'bg-accent-cyan text-[#0A0E14] font-medium' : 'bg-surface border border-border text-text-secondary'
-            }`}
+            className={`inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 h-9 px-4 rounded-full text-[13px] pressable transition-colors ${isActive ? 'bg-[#00E0FF] text-[#0A0E14] font-medium' : 'bg-[#151D28] text-[#9AA4B2] border border-[#243041]'}`}
           >
-            {tag} <span className={`ml-1 px-1.5 py-0.5 rounded-full text-[10px] ${isActive ? 'bg-[#0A0E14]/15 text-[#0A0E14]' : 'bg-canvas text-text-tertiary border border-border'}`}>{c}</span>
+            {tag} <span className={`px-1.5 py-0.5 rounded-full text-[11px] ${isActive ? 'bg-[#0A0E14]/15 text-[#0A0E14]' : 'bg-[#0A0E14] text-[#9AA4B2] border border-[#243041]'}`}>{c}</span>
           </button>
         );
       })}

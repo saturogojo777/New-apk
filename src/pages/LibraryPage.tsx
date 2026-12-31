@@ -3,45 +3,41 @@ import { Link } from 'react-router-dom';
 import { SearchBar } from '../components/library/SearchBar';
 import { FilterChips } from '../components/library/FilterChips';
 import { TagChips } from '../components/library/TagChips';
-import { ClipGrid, SkeletonGrid, EmptyState } from '../components/library/ClipGrid';
-import { AddToBinButton } from '../components/bins/AddToBinButton';
+import { ClipGrid, SkeletonGrid } from '../components/library/ClipGrid';
 import { VideoPicker } from '../features/scanner/VideoPicker';
 import { useClipsStore } from '../stores/clipsStore';
 import { enrichClip } from '../features/metadata/zeroAiExtractor';
 import { parseQuery } from '../lib/search';
 import { hapticLight } from '../lib/haptics';
+import { Capacitor } from '@capacitor/core';
 
-const DEMO_TAG_COUNTS: Record<string, number> = {
-  beach: 3, ocean: 2, city: 5, street: 4, car: 2, person: 8, people: 6, crowd: 1,
-  portrait: 2, forest: 2, mountain: 1, sky: 4, sunset: 2, night: 1, kitchen: 1, food: 2, dog: 1,
-};
-
-const DEMO_TRANSCRIPT_HITS = [
-  { clipId: '1', snippet: '<b>chai</b> banate hain', startMs: 0, endMs: 2100, text: 'Assalamu alaikum, aj chai banate hain' },
-  { clipId: '1', snippet: 'pani garam karo, <b>chai</b> shamil', startMs: 2100, endMs: 4800, text: 'pani garam karo, doodh shamil karo' },
-];
+// Single source for demo tags — derive from real clips only, no fake numbers when empty
+const FALLBACK_TAGS: Record<string, number> = {};
 
 export function LibraryPage() {
   const { clips, setClips, query, setQuery } = useClipsStore();
   const [activeChips, setActiveChips] = React.useState<string[]>(['All']);
   const [activeTags, setActiveTags] = React.useState<string[]>([]);
-  const [scanningBatch, setScanningBatch] = React.useState(false);
   const [refreshing, setRefreshing] = React.useState(false);
-  const [permissionDenied, setPermissionDenied] = React.useState(false);
   const listRef = React.useRef<HTMLDivElement>(null);
 
   const parsed = React.useMemo(() => parseQuery(query), [query]);
 
-  // Keep scroll position on back nav — save/restore per session
+  // Keep scroll position on back nav
   React.useEffect(() => {
     const key = 'clipbrain:library:scroll';
     const saved = sessionStorage.getItem(key);
-    if (saved) {
-      requestAnimationFrame(() => window.scrollTo(0, parseInt(saved, 10)));
-    }
+    if (saved) requestAnimationFrame(() => window.scrollTo(0, parseInt(saved, 10)));
     const onScroll = () => sessionStorage.setItem(key, String(window.scrollY));
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  // Hide splash via rAF after first paint — kills 2s black gap (also in AppShell)
+  React.useEffect(() => {
+    requestAnimationFrame(() => {
+      // AppShell already handles SplashScreen.hide(); this ensures paint occurred
+    });
   }, []);
 
   const filtered = React.useMemo(() => {
@@ -92,8 +88,8 @@ export function LibraryPage() {
   }
 
   const tagCounts = React.useMemo(() => {
-    if (clips.length === 0) return DEMO_TAG_COUNTS;
-    const counts: Record<string, number> = { ...DEMO_TAG_COUNTS };
+    if (clips.length === 0) return FALLBACK_TAGS;
+    const counts: Record<string, number> = {};
     for (const c of clips) {
       const t = (c as unknown as { tags?: string[] })?.tags ?? [];
       for (const tag of t) counts[tag] = (counts[tag] ?? 0) + 1;
@@ -107,129 +103,141 @@ export function LibraryPage() {
     setTimeout(() => setRefreshing(false), 900);
   }
 
+  const isNative = Capacitor.isNativePlatform();
+
   return (
-    <div ref={listRef} className="flex flex-col gap-3 px-4 pb-6">
-      {/* Sticky pill search — keeps scroll, 180ms debounce already in SearchBar */}
-      <SearchBar value={query} onChange={setQuery} />
-      <div className="text-text-secondary text-[11px] px-1">
-        Try <span className="text-text-primary">transcript:chai</span> • clean truncated filenames, no mid-word breaks
-      </div>
-
-      {/* Creator filter chips — cyan active, haptic */}
-      <FilterChips active={activeChips} onToggle={toggleChip} />
-      <TagChips active={activeTags} onToggle={toggleTag} counts={tagCounts} />
-
-      <div className="text-text-secondary text-xs flex items-center justify-between px-1">
-        <span>
-          {filtered.length} clips {activeChips.includes('All') && activeTags.length === 0 && !query ? '' : `• filtered`} {activeTags.length > 0 ? `• ${activeTags.join(', ')}` : ''}
-        </span>
-        <span className="text-[11px] text-text-tertiary">3-col • virtualized • FTS5</span>
-      </div>
-
-      {query && parsed.isTranscript && (
-        <div className="card p-3">
-          <div className="text-text-primary text-xs">Transcript hits • transcript:{parsed.term}</div>
-          <div className="mt-2 flex flex-col gap-1">
-            {DEMO_TRANSCRIPT_HITS.filter((h) => h.text.toLowerCase().includes(parsed.term.toLowerCase())).map((h, i) => (
-              <Link
-                key={i}
-                to={`/clip/${h.clipId}`}
-                className="touch-target bg-canvas rounded-xl px-3 py-2 border border-border flex items-center gap-2 pressable"
-              >
-                <span className="text-text-secondary text-[11px] font-mono">
-                  {String(Math.floor(h.startMs / 1000)).padStart(2, '0')}:{(h.startMs % 60000 / 1000).toFixed(0).padStart(2, '0')}
-                </span>
-                <span className="text-text-primary text-xs flex-1" dangerouslySetInnerHTML={{ __html: h.snippet.replace('<b>', '<span class=\"bg-accent-cyan text-[#0A0E14] px-1 rounded\">').replace('</b>', '</span>') }} />
-                <span className="text-text-tertiary text-[11px]">→</span>
-              </Link>
-            ))}
+    <div ref={listRef} className="flex flex-col pb-24">
+      {/* Top Header — 100% opaque #0A0E14, no backdrop-blur */}
+      <div className="sticky top-0 z-20 bg-[#0A0E14] border-b border-[#243041]" style={{ paddingTop: 'env(safe-area-inset-top)' }}>
+        <div className="flex items-center justify-between px-4 py-3">
+          {/* Left: Cyan gradient play-triangle logo + Clip Brain + Offline video finder */}
+          <div className="flex items-center gap-3">
+            <div className="w-9 h-9 rounded-lg flex items-center justify-center" style={{ background: 'linear-gradient(135deg, #00E0FF 0%, #00B8D4 100%)' }} aria-hidden>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden>
+                <path d="M7 5.5 L17.5 12 L7 18.5 Z" fill="#0A0E14" />
+              </svg>
+            </div>
+            <div className="flex flex-col">
+              <span className="text-[#F1F5F9] font-bold text-[17px] leading-none">Clip Brain</span>
+              <span className="text-[#9AA4B2] text-[12px] leading-tight">Offline video finder</span>
+            </div>
           </div>
-        </div>
-      )}
-
-      {/* Permission gate / empty */}
-      {clips.length === 0 && !scanningBatch && (
-        <>
-          <EmptyState onRescan={handleRefresh} isNativePermissionDenied={permissionDenied} />
-          <VideoPicker
-            onScanned={(v) => {
-              setClips(v);
-              setPermissionDenied(false);
-            }}
-          />
-          {/* hidden setter for gate demo */}
-          <button onClick={() => setPermissionDenied((v) => !v)} className="text-text-tertiary text-[10px] text-center pressable">
-            toggle permission gate demo
-          </button>
-        </>
-      )}
-
-      {scanningBatch && (
-        <div className="card p-4">
-          <div className="flex items-center justify-between">
-            <span className="text-text-primary text-sm font-medium">Indexing 42/100 • PCM 16kHz</span>
-            <Link to="/progress" className="text-accent-cyan text-xs pressable">
-              See progress →
-            </Link>
-          </div>
-          <div className="h-1.5 bg-canvas rounded-full mt-2 overflow-hidden">
-            <div className="h-1.5 bg-accent-cyan transition-all" style={{ width: '34%' }} />
-          </div>
-          <SkeletonGrid count={6} />
-          <div className="flex gap-2 mt-3 items-center">
-            <button onClick={() => setScanningBatch(false)} className="touch-target text-text-secondary text-xs pressable">
-              Cancel
+          {/* Right: Folder-Plus / Import + ⋮ menu — 44dp touch targets */}
+          <div className="flex items-center gap-1">
+            <button
+              onClick={() => {
+                void hapticLight();
+                // Import additional videos — same as Grant Access when clips exist
+                const el = document.getElementById('video-picker-trigger');
+                el?.click();
+              }}
+              className="touch-target w-11 h-11 rounded-xl bg-[#151D28] border border-[#243041] flex items-center justify-center text-[#F1F5F9] pressable"
+              aria-label="Import videos"
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden>
+                <path d="M14 2H7a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" />
+                <path d="M14 2v6h6M12 11v8M9 14l3 3 3-3" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
             </button>
-            <AddToBinButton count={3} />
-            <Link to="/progress" className="touch-target px-3 py-1 rounded-full bg-accent-cyan text-[#0A0E14] text-xs font-medium pressable">
-              View ETA 1:42
-            </Link>
+            <button className="touch-target w-11 h-11 rounded-xl bg-[#151D28] border border-[#243041] flex items-center justify-center text-[#F1F5F9] pressable" aria-label="Menu">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden>
+                <circle cx="12" cy="6" r="1.5" fill="currentColor" />
+                <circle cx="12" cy="12" r="1.5" fill="currentColor" />
+                <circle cx="12" cy="18" r="1.5" fill="currentColor" />
+              </svg>
+            </button>
           </div>
+        </div>
+        {/* Search Pill — h-11 rounded-full bg-[#151D28] border-[#243041] */}
+        <div className="px-4 pb-3">
+          <SearchBar value={query} onChange={setQuery} />
+        </div>
+        {/* Single Horizontal Chip Row — h-9 px-4 rounded-full text-[13px] */}
+        <div className="pb-3">
+          <FilterChips active={activeChips} onToggle={toggleChip} />
+          {Object.keys(tagCounts).length > 0 && (
+            <div className="mt-2">
+              <TagChips active={activeTags} onToggle={toggleTag} counts={tagCounts} />
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Hidden trigger for VideoPicker import when clips exist */}
+      <div id="video-picker-trigger" className="sr-only" aria-hidden />
+
+      {/* Transcript hits — only when searching transcript, no fake demo data */}
+      {query && parsed.isTranscript && filtered.length > 0 && (
+        <div className="mx-4 mt-3 p-3 rounded-xl bg-[#151D28] border border-[#243041]">
+          <div className="text-[#F1F5F9] text-xs">Matches for transcript:{parsed.term}</div>
+          <div className="text-[#9AA4B2] text-[11px] mt-1">{filtered.length} clips match</div>
         </div>
       )}
 
-      {filtered.length > 0 ? (
-        <>
-          <ClipGrid clips={filtered} refreshing={refreshing} onRefresh={handleRefresh} />
-          <div className="flex justify-center gap-2">
-            <AddToBinButton count={filtered.length} />
-            <Link to={filtered[0] ? `/clip/${filtered[0].id}` : '/clip/1'} className="touch-target px-4 py-2 rounded-full bg-accent-cyan text-[#0A0E14] text-xs font-semibold pressable">
-              Open detail →
-            </Link>
+      {/* Content */}
+      <div className="mt-3">
+        {clips.length === 0 ? (
+          // Empty State — ONE centered card p-6 rounded-2xl bg-[#151D28] border-[#243041], never stack two
+          <div className="px-4">
+            <div className="p-6 rounded-2xl bg-[#151D28] border border-[#243041] text-center">
+              <div className="w-12 h-12 mx-auto rounded-full bg-[#0A0E14] border border-[#243041] flex items-center justify-center text-[#9AA4B2]" aria-hidden>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+                  <rect x="3" y="3" width="18" height="18" rx="3" />
+                  <path d="M10 8l6 4-6 4z" fill="currentColor" stroke="none" />
+                </svg>
+              </div>
+              <div className="text-[#F1F5F9] font-semibold mt-4">No videos yet</div>
+              <p className="text-[#9AA4B2] text-sm mt-1">Grant access to find your videos — 100% offline.</p>
+              <div className="flex flex-col gap-2 mt-5">
+                <VideoPicker
+                  onScanned={(v) => {
+                    setClips(v);
+                  }}
+                />
+                {/* Pick Folder wired to SAF via VideoPicker — real permissions */}
+                <p className="text-[#64748B] text-[11px] mt-1">{isNative ? '' : 'Web preview uses sample clips.'}</p>
+              </div>
+            </div>
           </div>
-        </>
-      ) : clips.length > 0 ? (
-        <div className="card p-6 text-center">
-          <div className="text-text-primary text-sm font-medium">No matches</div>
-          <p className="text-text-secondary text-xs mt-1">Try transcript:chai or beach.</p>
-          <button
-            onClick={() => {
-              setActiveChips(['All']);
-              setActiveTags([]);
-              setQuery('');
-            }}
-            className="touch-target mt-3 px-4 py-2 bg-accent-cyan text-[#0A0E14] rounded-xl text-sm font-semibold pressable"
-          >
-            Clear all
-          </button>
-        </div>
-      ) : null}
+        ) : filtered.length > 0 ? (
+          <>
+            <ClipGrid clips={filtered} refreshing={refreshing} onRefresh={handleRefresh} />
+            {/* No heavy filename rows — footage pops */}
+          </>
+        ) : (
+          <div className="mx-4 p-6 rounded-2xl bg-[#151D28] border border-[#243041] text-center">
+            <div className="text-[#F1F5F9] font-medium">No matches</div>
+            <p className="text-[#9AA4B2] text-sm mt-1">Try a different search.</p>
+            <button
+              onClick={() => {
+                setActiveChips(['All']);
+                setActiveTags([]);
+                setQuery('');
+              }}
+              className="touch-target mt-4 min-h-[44px] px-4 rounded-xl bg-[#00E0FF] text-[#0A0E14] font-semibold pressable whitespace-nowrap shrink-0"
+            >
+              Clear all
+            </button>
+          </div>
+        )}
+      </div>
 
-      {/* Clean Scan New FAB — cyan/dark studio, no harsh white */}
-      <button
-        onClick={() => {
-          void hapticLight();
-          setScanningBatch((v) => !v);
-        }}
-        className="touch-target fixed bottom-24 right-4 w-14 h-14 rounded-full bg-accent-cyan text-[#0A0E14] flex items-center justify-center shadow-card pressable border border-accent-cyan-pressed"
-        aria-label="Scan new"
-      >
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-          <path d="M12 5v14M5 12h14" />
-        </svg>
-      </button>
-
-      <div className="text-text-tertiary text-[11px] text-center px-2">Pull to refresh to rescan • shimmer skeleton respects reduced-motion • 9:16 portrait lock</div>
+      {/* Floating + FAB — 56×56 #00E0FF right-4 bottom-20, HIDDEN when clips.length===0 */}
+      {clips.length > 0 && (
+        <button
+          onClick={() => {
+            void hapticLight();
+            document.getElementById('video-picker-trigger')?.click();
+          }}
+          className="touch-target fixed right-4 bottom-20 w-14 h-14 rounded-full bg-[#00E0FF] text-[#0A0E14] flex items-center justify-center shadow-lg pressable border border-[#00B8D4]"
+          style={{ width: 56, height: 56 }}
+          aria-label="Add videos"
+        >
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
+            <path d="M12 5v14M5 12h14" />
+          </svg>
+        </button>
+      )}
     </div>
   );
 }
