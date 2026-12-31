@@ -1,6 +1,6 @@
 # 06-REAL-DEVICE-QA — Real Phone Checklist (Final v1.0.0-creator-neon)
 
-**App:** B-Roll Clip Brain `com.broll.clipbrain` • **Build:** `1.0.0-creator-neon` `arm64-v8a` `versionCode 2` • **Branch:** `arena/5fc5157f-new-apk` from `329760d` • **Date:** 2026-12-31 • **Commit:** `10fef78` Phase 4 + Settings polish
+**App:** B-Roll Clip Brain `com.broll.clipbrain` • **Build:** `1.0.0-creator-neon` `arm64-v8a` `versionCode 2` • **Branch:** `arena/5fc5157f-new-apk` from `329760d` • **Date:** 2026-12-31 • **Commit:** `8673b1b` + diagnostics `9c8b204`
 
 This document defines what was **passed in sandbox** vs what **needs real device** per `android-ci-qa` skill. No sandbox browser result replaces device QA — label honestly.
 
@@ -55,12 +55,17 @@ Use Android 13+ (API 33+) arm64 device + second low-RAM 4GB device. Run each, co
 - [ ] `ci-push.yml` built `app-debug.apk` arm64-v8a artifact size ~10–11MB (split ≤9MB parts if >9MB before Drive); `adb logcat -d` + `metadata.json` included
 - [ ] Playwright real 390×844 Chromium light/dark screenshots if run
 
-## 3. Final APK — to be filled after ci-push green
-- **Commit:** `PENDING` → will update to final SHA after push
-- **CI run:** `https://github.com/saturogojo777/New-apk/actions/runs/PENDING`
-- **Artifact:** `app-debug-apk` `PENDING` bytes
-- **SHA-256:** `PENDING`
-- **Drive split backup:** `deliverables/B-Roll-Clip-Brain/apk-parts/app-debug.apk_partaa` (≤9MB) + `_partab` if needed → Drive `B-Roll-Clip-Brain` folder
+## 3. Final APK — ci-push green 2026-12-31
+- **Commit:** `8673b1b` (Phase 5) → diagnostics `9c8b204` `[skip ci]`
+- **CI run:** `https://github.com/saturogojo777/New-apk/actions/runs/52889998942` ✅ `success`
+- **Artifact:** `app-debug-apk` `18298669442` zip `15242877 B` (artifact) → raw APK `android/app/build/outputs/apk/debug/app-debug.apk` `10866983 B` `10.36 MB` `10 MB`
+- **SHA-256 (reassembled APK):** `916c8354fc2d72b8fbe67a176b8f075fb17d7de6eb0ea0de028dce939feebd2b`
+- **CI job:** `build` `assembleDebug` (arm64-v8a) `2m 5s` — `check:licenses OK` `check:bloat 407.4KB <600KB` `tsc 0` `tests 57 green` `build 372KB`
+- **Drive split backup (≤9 MB parts) → `B-Roll-Clip-Brain` folder:**
+  - `app-debug-v1.0.0-creator-neon.apk_partaa` `9437184 B` `9.0 MB` `id 1PW_fJhPBEsf5akyoyIfexC2XLFWbvUZy` https://drive.google.com/file/d/1PW_fJhPBEsf5akyoyIfexC2XLFWbvUZy/view
+  - `app-debug-v1.0.0-creator-neon.apk_partab` `1429799 B` `1.4 MB` `id 1eVl66vwZS7zZz0B3lJS_POYx8US7smHA` https://drive.google.com/file/d/1eVl66vwZS7zZ0B3lJS_POYx8US7smHA/view
+  - Reassemble: `cat app-debug.apk_partaa app-debug.apk_partab > app-debug.apk && sha256sum -c` → `916c8354...`
+  - Folder: https://drive.google.com/drive/folders/17T1GwV42hsbV-Ma-4hT9Mxd-7FE1ChU8
 
 ## 4. How to Run Device QA Manually
 ```bash
