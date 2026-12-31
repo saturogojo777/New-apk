@@ -4,7 +4,7 @@ import { MODEL_PACKS, SEMANTIC_PACK, LANG_HINTS, type LangHint, type ModelPackId
 
 export function SettingsPage() {
   const [theme, setTheme] = React.useState<'dark' | 'light'>('dark');
-  useStatusBar(theme);
+  useStatusBar(theme === 'dark');
   const [semanticOptIn, setSemanticOptIn] = React.useState(false);
   const [langHint, setLangHint] = React.useState<LangHint>('auto');
   const [downloading, setDownloading] = React.useState<ModelPackId | null>(null);
