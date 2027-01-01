@@ -5,6 +5,7 @@ import { AddToBinButton, FolderIcon } from '../components/bins/AddToBinButton';
 import { useClipsStore } from '../stores/clipsStore';
 import { hapticLight } from '../lib/haptics';
 import { ShareSheet } from '../components/share/ShareSheet';
+import { Capacitor } from '@capacitor/core';
 
 const MOCK_LINES: TranscriptLine[] = [
   { startMs: 0, endMs: 2100, text: 'Assalamu alaikum, aj chai banate hain' },
@@ -31,6 +32,26 @@ export function ClipDetailPage() {
   const [transcriptQuery, setTranscriptQuery] = React.useState('');
   const [shareOpen, setShareOpen] = React.useState(false);
   const [isNew] = React.useState(false);
+  const [meta, setMeta] = React.useState<{ width?: number; height?: number; rotation?: number; durationMs?: number; fps?: number | null; bitrate?: number | null; hasAudio?: boolean } | null>(null);
+  const [metaError, setMetaError] = React.useState<string | null>(null);
+
+  const isNative = Capacitor.isNativePlatform();
+
+  // Fetch real metadata via VideoMetadataPlugin.getMetadata on native
+  React.useEffect(() => {
+    if (!clip?.fileUri || !isNative) return;
+    let cancelled = false;
+    (async () => {
+      try {
+        const { VideoMetadataPlugin } = await import('../features/scanner/videoMetadataPlugin');
+        const res = await VideoMetadataPlugin.getMetadata({ uri: clip.fileUri });
+        if (!cancelled) setMeta(res);
+      } catch (e: any) {
+        if (!cancelled) setMetaError(e?.message || String(e));
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [clip?.fileUri, isNative]);
 
   const filteredLines = React.useMemo(() => {
     if (!transcriptQuery) return lines;
@@ -42,26 +63,46 @@ export function ClipDetailPage() {
   const audioStatus = hasAudio ? (lines.length > 0 ? 'Audio • transcribed' : 'Audio') : transcriptQuery || lines.length > 0 ? 'Audio • transcribed' : 'No audio';
   const audioBadgeTone = hasAudio || lines.length > 0 ? 'bg-canvas text-text-secondary border-border' : 'bg-canvas text-text-tertiary border-border';
 
-  const duration = clip ? `${(clip.durationMs / 1000).toFixed(1)}s` : '8.2s';
-  const resolution = clip ? `${clip.width}×${clip.height}` : '1080×1920';
-  const fps = clip?.fps ? `${clip.fps} fps` : '30 fps';
-  const fileSize = clip?.fileSize ? `${(clip.fileSize / 1024 / 1024).toFixed(1)} MB` : '14.2 MB';
-  const bitrate = clip?.bitrate ? `${Math.round(clip.bitrate / 1000)} kbps` : '12000 kbps';
-  const brightness = typeof clip?.brightness === 'number' ? String(clip.brightness) : '120';
+  const width = meta?.width ?? clip?.width;
+  const height = meta?.height ?? clip?.height;
+  const rotation = meta?.rotation ?? clip?.rotation;
+  const durationMs = meta?.durationMs ?? clip?.durationMs;
+  const fpsVal = meta?.fps ?? clip?.fps;
+  const bitrateVal = meta?.bitrate ?? clip?.bitrate;
+
+  const duration = durationMs ? `${(durationMs / 1000).toFixed(1)}s` : clip ? `${(clip.durationMs / 1000).toFixed(1)}s` : '8.2s';
+  const resolution = width && height ? `${width}×${height}` : clip ? `${clip.width}×${clip.height}` : '1080×1920';
+  const fps = fpsVal ? `${fpsVal} fps` : clip?.fps ? `${clip.fps} fps` : '30 fps';
+  const fileSize = clip?.fileSize ? `${(clip.fileSize / 1024 / 1024).toFixed(1)} MB` : '—';
+  const bitrate = bitrateVal ? `${Math.round(bitrateVal / 1000)} kbps` : clip?.bitrate ? `${Math.round(clip.bitrate / 1000)} kbps` : '—';
+  const brightness = typeof clip?.brightness === 'number' ? String(clip.brightness) : '—';
+
+  if (!clip) {
+    return (
+      <div className="px-4 py-6 text-center">
+        <div className="text-text-primary font-medium">Clip not found</div>
+        <Link to="/" className="touch-target mt-3 inline-flex px-4 py-2 bg-accent-cyan text-[#0A0E14] rounded-xl text-sm font-semibold pressable">← Library</Link>
+      </div>
+    );
+  }
 
   return (
     <div className="px-4 pb-6 flex flex-col gap-3">
-      <div className="sticky top-[calc(env(safe-area-inset-top)+0px)] z-10 -mx-4 px-4 py-3 bg-canvas/95 backdrop-blur border-b border-border flex items-center gap-2">
+      <div className="sticky top-[calc(env(safe-area-inset-top)+0px)] z-10 -mx-4 px-4 py-3 bg-canvas border-b border-border flex items-center gap-2" style={{ background: '#0A0E14' }}>
         <Link to="/" className="touch-target px-3 py-1.5 bg-surface text-text-primary border border-border rounded-full text-xs pressable min-h-[44px] flex items-center">
           ← Library
         </Link>
-        <div className="text-text-primary text-sm font-medium truncate flex-1" title={clip?.displayName}>
-          {clip?.displayName ?? 'VID_20241229_101530.mp4'}
+        <div className="text-text-primary text-sm font-medium truncate flex-1" title={clip.displayName}>
+          {clip.displayName}
         </div>
         {isNew && <span className="bg-accent-magenta text-white text-[10px] font-bold px-2 py-0.5 rounded-full">NEW</span>}
       </div>
 
-      <VideoPreviewPlayer src={clip?.fileUri ?? ''} lines={filteredLines} clipId={clip?.id} />
+      <VideoPreviewPlayer src={clip.fileUri} lines={filteredLines} clipId={clip.id} />
+
+      {metaError && (
+        <div className="p-2 rounded-xl bg-[#1C2635] border border-[#EF4444]/30 text-[#F1F5F9] text-xs">Metadata load failed: {metaError}</div>
+      )}
 
       {/* Tag chips + CTAs — guardrail: cyan primary, FolderIcon never trash */}
       <div className="flex items-center gap-2 flex-wrap">
@@ -82,9 +123,9 @@ export function ClipDetailPage() {
         >
           Share to CapCut / VN
         </button>
-        <div className="flex-1 flex justify-center">{clip && <AddToBinButton count={1} />}</div>
+        <div className="flex-1 flex justify-center"><AddToBinButton count={1} /></div>
       </div>
-      {shareOpen && clip && <ShareSheet exportPath={`exports/${clip.displayName}`} fileName={clip.displayName} onClose={() => setShareOpen(false)} />}
+      {shareOpen && <ShareSheet exportPath={`exports/${clip.displayName}`} fileName={clip.displayName} onClose={() => setShareOpen(false)} />}
 
       <div className="card p-3">
         <div className="flex items-center justify-between">
@@ -107,21 +148,18 @@ export function ClipDetailPage() {
         <div className="text-text-tertiary text-[11px] mt-1">Tappable line seeks video.currentTime = startMs / 1000 — active cyan highlight.</div>
       </div>
 
-      {/* Real metadata cards — 2-col, exact consistency */}
+      {/* Real metadata cards — 2-col, exact consistency, no-audio guard */}
       <div className="card p-3">
-        <div className="text-text-primary text-sm font-semibold">Details</div>
+        <div className="text-text-primary text-sm font-semibold">Details — real MediaStore</div>
         <div className="grid grid-cols-2 gap-2 mt-2">
-          <MetaCard label="Resolution" value={resolution} sub={clip?.rotation ? `${clip.rotation}° rotation` : 'portrait 9:16'} />
+          <MetaCard label="Resolution" value={resolution} sub={rotation ? `${rotation}° rotation` : 'portrait 9:16'} />
           <MetaCard label="Duration" value={duration} sub="16kHz mono PCM" />
           <MetaCard label="FPS" value={fps} sub={bitrate} />
           <MetaCard label="Size" value={fileSize} sub={`Brightness ${brightness}`} />
-          <MetaCard label="Audio" value={hasAudio ? 'Has audio • STT ready' : 'No audio'} sub={hasAudio ? 'shrine check: transcript exists → not no-audio' : '—'} />
-          <MetaCard label="Processing" value="1–2 workers" sub="4-thread • Keep awake ON" />
+          <MetaCard label="Audio" value={hasAudio ? 'Has audio • STT ready' : 'No audio'} sub={hasAudio ? 'transcribed check → not no-audio' : '—'} />
+          <MetaCard label="Processing" value="1–2 workers" sub="4-thread" />
         </div>
-        <div className="text-text-tertiary text-[11px] mt-2">Zero GPL — MediaExtractor → MediaCodec 16kHz mono, temp PCM deleted on finish & cancel.</div>
       </div>
-
-      <div className="text-text-tertiary text-[11px] text-center">06 Clip Detail • 07 Jump Player — cyan seek, landscape only inside player, 44dp+ controls</div>
     </div>
   );
 }

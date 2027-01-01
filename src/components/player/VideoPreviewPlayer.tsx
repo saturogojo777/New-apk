@@ -1,4 +1,5 @@
 import React from 'react';
+import { Capacitor } from '@capacitor/core';
 import { hapticSelection } from '../../lib/haptics';
 
 export type TranscriptLine = { startMs: number; endMs: number; text: string };
@@ -11,7 +12,8 @@ type Props = {
 };
 
 /**
- * Clip Brain — Dark Studio Player (9:16)
+ * Clip Brain — Dark Studio Player (9:16) — Phase B real content://
+ * - Handles real content:// URIs via Capacitor.convertFileSrc on native
  * - 9:16 container, cyan seek/timestamp, crisp controls
  * - Fullscreen landscape toggle ONLY inside player
  * - Transcript seek: video.currentTime = startMs / 1000, active cyan highlight + haptic
@@ -22,7 +24,21 @@ export function VideoPreviewPlayer({ src, poster, lines }: Props) {
   const [currentMs, setCurrentMs] = React.useState(0);
   const [durationMs, setDurationMs] = React.useState(0);
   const [isPlaying, setIsPlaying] = React.useState(false);
+  const [error, setError] = React.useState<string | null>(null);
   const containerRef = React.useRef<HTMLDivElement>(null);
+
+  const playableSrc = React.useMemo(() => {
+    if (!src) return '';
+    // REAL: on Android WebView, content:// needs convertFileSrc to http://localhost/_capacitor_content_
+    if (Capacitor.isNativePlatform() && src.startsWith('content://')) {
+      try {
+        return Capacitor.convertFileSrc(src);
+      } catch {
+        return src;
+      }
+    }
+    return src;
+  }, [src]);
 
   function seekTo(ms: number) {
     void hapticSelection();
@@ -65,17 +81,23 @@ export function VideoPreviewPlayer({ src, poster, lines }: Props) {
     const onDur = () => setDurationMs(Math.floor((v.duration || 0) * 1000));
     const onPlay = () => setIsPlaying(true);
     const onPause = () => setIsPlaying(false);
+    const onErr = () => setError('Playback failed — check permission or codec support');
     v.addEventListener('timeupdate', onTime);
     v.addEventListener('loadedmetadata', onDur);
     v.addEventListener('play', onPlay);
     v.addEventListener('pause', onPause);
+    v.addEventListener('error', onErr);
     return () => {
       v.removeEventListener('timeupdate', onTime);
       v.removeEventListener('loadedmetadata', onDur);
       v.removeEventListener('play', onPlay);
       v.removeEventListener('pause', onPause);
+      v.removeEventListener('error', onErr);
     };
-  }, []);
+  }, [playableSrc]);
+
+  // Reset error when src changes
+  React.useEffect(() => setError(null), [playableSrc]);
 
   const progress = durationMs ? (currentMs / durationMs) * 100 : 0;
 
@@ -85,10 +107,11 @@ export function VideoPreviewPlayer({ src, poster, lines }: Props) {
       <div className={`relative bg-black ${isFullscreen ? 'h-[58vh]' : 'aspect-[9/16] max-h-[52vh]'}`}>
         <video
           ref={videoRef}
-          src={src}
+          src={playableSrc}
           poster={poster}
           playsInline
           preload="metadata"
+          crossOrigin="anonymous"
           className="w-full h-full object-contain bg-black"
           onClick={togglePlay}
         />
@@ -130,6 +153,12 @@ export function VideoPreviewPlayer({ src, poster, lines }: Props) {
           <span className="text-xs">{isFullscreen ? '⤢' : '⛶'}</span>
         </button>
       </div>
+
+      {error && (
+        <div className="mx-3 mt-2 p-2 rounded-xl bg-[#1C2635] border border-[#EF4444]/30 text-[#F1F5F9] text-xs">
+          {error} — original: <span className="font-mono text-[10px]">{src.slice(0, 40)}</span>
+        </div>
+      )}
 
       {/* Transcript — active cyan highlight */}
       <div className="p-3">
