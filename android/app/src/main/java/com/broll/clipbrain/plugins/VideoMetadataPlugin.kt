@@ -9,12 +9,59 @@ import com.getcapacitor.Plugin
 import com.getcapacitor.PluginCall
 import com.getcapacitor.PluginMethod
 import com.getcapacitor.annotation.CapacitorPlugin
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
 import android.media.MediaMetadataRetriever
 import android.media.MediaExtractor
 import android.media.MediaFormat
+import androidx.core.content.ContextCompat
+import com.getcapacitor.annotation.Permission
+import com.getcapacitor.annotation.PermissionCallback
 
-@CapacitorPlugin(name = "VideoMetadataPlugin")
+@CapacitorPlugin(
+    name = "VideoMetadataPlugin",
+    permissions = [
+        Permission(alias = "storage", strings = [Manifest.permission.READ_MEDIA_VIDEO, Manifest.permission.READ_EXTERNAL_STORAGE])
+    ]
+)
 class VideoMetadataPlugin : Plugin() {
+
+    private fun requiredPermission(): String {
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            Manifest.permission.READ_MEDIA_VIDEO
+        } else {
+            Manifest.permission.READ_EXTERNAL_STORAGE
+        }
+    }
+
+    @PluginMethod
+    fun checkPermission(call: PluginCall) {
+        val perm = requiredPermission()
+        val granted = ContextCompat.checkSelfPermission(context, perm) == PackageManager.PERMISSION_GRANTED
+        val ret = JSObject()
+        ret.put("granted", granted)
+        ret.put("state", if (granted) "granted" else "prompt")
+        ret.put("permission", perm)
+        call.resolve(ret)
+    }
+
+    @PluginMethod
+    fun requestPermission(call: PluginCall) {
+        val perm = requiredPermission()
+        // Use Capacitor permission system — will show system dialog on Oppo
+        requestPermissionForAlias("storage", call, "permissionCallback")
+    }
+
+    @PermissionCallback
+    private fun permissionCallback(call: PluginCall) {
+        val perm = requiredPermission()
+        val granted = ContextCompat.checkSelfPermission(context, perm) == PackageManager.PERMISSION_GRANTED
+        val ret = JSObject()
+        ret.put("granted", granted)
+        ret.put("state", if (granted) "granted" else "denied")
+        if (granted) call.resolve(ret) else call.reject("Permission denied: $perm — grant in Settings → Permissions → Photos and Videos → Allow all")
+    }
 
     @PluginMethod
     fun listVideos(call: PluginCall) {

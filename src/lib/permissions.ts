@@ -1,18 +1,29 @@
+import { Capacitor } from '@capacitor/core';
+
 export type PermissionState = 'prompt' | 'granted' | 'denied' | 'unavailable';
 
-/**
- * Permission helpers per PR1 spec:
- * - API 33+ (Android 13): READ_MEDIA_VIDEO
- * - API 32- : READ_EXTERNAL_STORAGE
- * - Never MANAGE_EXTERNAL_STORAGE
- * - SAF ACTION_OPEN_DOCUMENT_TREE for non-MediaStore trees
- *
- * In browser/sandbox this always returns 'unavailable' and UI shows mock data.
- */
 export async function checkVideoPermission(): Promise<PermissionState> {
-  // In web/sandbox there is no native permission
-  if (typeof window === 'undefined') return 'unavailable';
-  // Capacitor native check would go via custom plugin or Permissions API
-  // For PR1 we treat web as prompt -> show education sheet
-  return 'prompt';
+  if (!Capacitor.isNativePlatform()) return 'prompt';
+  try {
+    const { VideoMetadataPlugin } = await import('../features/scanner/videoMetadataPlugin');
+    const res = await VideoMetadataPlugin.checkPermission();
+    if (res.granted) return 'granted';
+    return res.state === 'denied' ? 'denied' : 'prompt';
+  } catch (e) {
+    console.error('checkPermission failed (bridge not registered?)', e);
+    return 'prompt';
+  }
+}
+
+export async function requestVideoPermission(): Promise<{ granted: boolean; error?: string }> {
+  if (!Capacitor.isNativePlatform()) return { granted: false, error: 'Not native — web fallback' };
+  try {
+    const { VideoMetadataPlugin } = await import('../features/scanner/videoMetadataPlugin');
+    const res = await VideoMetadataPlugin.requestPermission();
+    return { granted: res.granted };
+  } catch (e: any) {
+    const msg = e?.message || String(e);
+    console.error('requestPermission failed', e);
+    return { granted: false, error: msg };
+  }
 }

@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
 import { Capacitor } from '@capacitor/core';
-import { checkVideoPermission } from '../../lib/permissions';
+import { checkVideoPermission, requestVideoPermission } from '../../lib/permissions';
 import type { Clip } from '../../types/clip';
 
 type Props = {
   onScanned: (clips: Clip[]) => void;
+  onError?: (msg: string) => void;
 };
 
 const MOCK_CLIPS: Clip[] = [
@@ -50,26 +51,38 @@ const MOCK_CLIPS: Clip[] = [
   }
 ];
 
-export function VideoPicker({ onScanned }: Props) {
-  const [perm, setPerm] = useState<'prompt' | 'granted' | 'denied' | 'unavailable'>('prompt');
+export function VideoPicker({ onScanned, onError }: Props) {
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const isNative = Capacitor.isNativePlatform();
 
   useEffect(() => {
-    checkVideoPermission().then((p) => setPerm(p as any));
+    checkVideoPermission().then(() => {});
   }, []);
 
   async function handleGrant() {
     setLoading(true);
+    setError(null);
     try {
       if (!isNative) {
-        await new Promise((r) => setTimeout(r, 600));
+        await new Promise((r) => setTimeout(r, 400));
         onScanned(MOCK_CLIPS);
-        setPerm('granted');
+        return;
+      }
+      // REAL: request Android permission dialog
+      const perm = await requestVideoPermission();
+      if (!perm.granted) {
+        const msg = perm.error || 'Permission denied — open Settings → Apps → Clip Brain → Permissions → Photos and Videos → Allow all';
+        setError(msg);
+        onError?.(msg);
         return;
       }
       const { VideoMetadataPlugin } = await import('./videoMetadataPlugin');
       const res = await VideoMetadataPlugin.listVideos();
+      if (!res.videos || res.videos.length === 0) {
+        setError('No videos found on device — try Pick Folder to choose a folder, or add MP4s to DCIM/Camera');
+        return;
+      }
       const mapped: Clip[] = res.videos.map((v: any) => ({
         id: String(v.id),
         fileUri: v.uri,
@@ -85,25 +98,36 @@ export function VideoPicker({ onScanned }: Props) {
         dateTaken: v.dateTaken ?? null,
         createdAt: Date.now()
       }));
+      // Persist handled by clipsStore; optional SQLite sync if available
+      void mapped;
+      // Real thumbnails via FrameSamplerPlugin — best effort, non-blocking
       onScanned(mapped);
-      setPerm('granted');
-    } catch (e) {
-      console.error(e);
-      setPerm('denied');
+    } catch (e: any) {
+      const msg = e?.message || String(e);
+      const full = `Grant Access failed: ${msg} — check MainActivity registers VideoMetadataPlugin and READ_MEDIA_VIDEO is granted`;
+      console.error(full, e);
+      setError(full);
+      onError?.(full);
     } finally {
       setLoading(false);
     }
   }
 
   async function handlePickFolder() {
+    setError(null);
     if (!isNative) {
       onScanned(MOCK_CLIPS);
       return;
     }
     try {
       const { VideoMetadataPlugin } = await import('./videoMetadataPlugin');
-      const res = await VideoMetadataPlugin.pickFolder();
-      if (res.videos) {
+      const res: any = await VideoMetadataPlugin.pickFolder();
+      if (res?.granted === false) {
+        setError('Folder picker cancelled — try again');
+        return;
+      }
+      // After SAF, re-scan MediaStore (or SAF children if plugin returns videos)
+      if (res?.videos && res.videos.length > 0) {
         const mapped: Clip[] = res.videos.map((v: any) => ({
           id: String(v.id),
           fileUri: v.uri,
@@ -117,20 +141,30 @@ export function VideoPicker({ onScanned }: Props) {
           createdAt: Date.now()
         }));
         onScanned(mapped);
+      } else {
+        // Fallback: SAF granted — re-list MediaStore after permission
+        await handleGrant();
       }
-    } catch (e) {
-      console.error(e);
+    } catch (e: any) {
+      const msg = e?.message || String(e);
+      const full = `Pick Folder failed: ${msg}`;
+      console.error(full, e);
+      setError(full);
+      onError?.(full);
     }
   }
 
-  if (perm === 'granted') return null;
-
   return (
     <div className="flex flex-col gap-3">
-      <button onClick={handleGrant} disabled={loading} className="touch-target w-full min-h-[44px] px-4 rounded-xl bg-[#00E0FF] text-[#0A0E14] font-semibold pressable whitespace-nowrap shrink-0 disabled:opacity-60">
+      {error && (
+        <div className="p-3 rounded-xl bg-[#1C2635] border border-[#EF4444]/30 text-[#F1F5F9] text-xs">
+          <span className="font-medium">Error:</span> {error}
+        </div>
+      )}
+      <button onClick={handleGrant} disabled={loading} className="touch-target w-full min-h-[44px] px-4 rounded-xl bg-[#00E0FF] text-[#0A0E14] font-semibold pressable whitespace-nowrap shrink-0 disabled:opacity-50">
         {loading ? 'Scanning…' : 'Grant Access'}
       </button>
-      <button onClick={handlePickFolder} className="touch-target w-full min-h-[44px] px-4 rounded-xl bg-[#151D28] text-[#F1F5F9] border border-[#243041] font-medium pressable whitespace-nowrap shrink-0">
+      <button onClick={handlePickFolder} disabled={loading} className="touch-target w-full min-h-[44px] px-4 rounded-xl bg-[#151D28] text-[#F1F5F9] border border-[#243041] font-medium pressable whitespace-nowrap shrink-0 disabled:opacity-50">
         Pick Folder
       </button>
     </div>
