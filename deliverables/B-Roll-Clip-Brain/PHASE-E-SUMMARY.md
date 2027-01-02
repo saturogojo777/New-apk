@@ -1,7 +1,7 @@
 # Phase E — On-Device Vision Tagging & Opt-In STT (Final)
 
-**Branch:** `arena/5fc5157f-new-apk` from `329760d` **Commit:** `169e168` → diagnostics `aaaaa44`  
-**Date:** 2027-01-02 **Version:** `1.0.0-creator-neon` `versionCode 2` `arm64-v8a`
+**Branch:** `arena/5fc5157f-new-apk` from `329760d` **Commit:** `e450da8` (+Kotlin fix `73cd9e7`)  
+**Date:** 2027-01-02 **Version:** `1.0.0-creator-neon` `versionCode 2` `arm64-v8a` Kotlin 1.9.24
 
 ## 1. What Changed
 
@@ -23,19 +23,19 @@
 ## 2. Checks
 
 - `check:licenses` OK (MIT/Apache-2.0 only, sherpa-onnx Apache-2.0 allowed)
-- `check:bloat` 411.0 KB <600 KB (index 376 KB + visionTagger 4.7 KB chunk lazy)
+- `check:bloat` 417.3 KB <600 KB (index 376 KB + visionTagger 4.7 KB chunk lazy)
 - `tsc --noEmit` 0
 - `npm test` 13 files 57 passed
 - `npm run build` 376 KB + lazy chunk
 - `cap sync android` 6 plugins
-- `assembleDebug` arm64-v8a success
+- `assembleDebug` arm64-v8a success + `:app:compileDebugKotlin` (Kotlin 1.9.24 stdlib, VideoMetadataPlugin now compiles, no "not implemented")
 
 ## 3. APK
 
-- **CI run:** https://github.com/saturogojo777/New-apk/actions/runs/53237593405 success
-- **Artifact:** `app-debug-apk` `15251249 B` zip `184409...` → raw APK `10870786 B` `10.37 MB`
-- **SHA-256:** `948fffbcc7dce08507b085ec5c00d63238e7303f3b98ddf3d1ca68331c5e96a2` (reassembled `partaa` 9.0M + `partab` 1.4M)
-- **Split ≤9 MB:** `app-debug.apk_partaa` 9437184 B, `partab` 1433602 B
+- **CI run:** https://github.com/saturogojo777/New-apk/actions/runs/53257308174 success (fixed `VideoMetadataPlugin not implemented` on Oppo; Kotlin gradle plugin 1.9.24)
+- **Artifact:** `app-debug-apk` `15273449 B` zip → raw APK `10887225 B` `10.38 MB`
+- **SHA-256:** `c92cc616a56b0b4629999572501ac8895bcabcd1d66d1bcebdfff3ef528600a6` (reassembled `partaa` 9.0M `a96d1d25...` + `partab` 1.4M `c9639797...`)
+- **Split ≤9 MB:** `app-debug.apk_partaa` 9437184 B, `partab` 1450041 B — verified `sha256sum` matches Drive
 
 ## 4. Drive
 
