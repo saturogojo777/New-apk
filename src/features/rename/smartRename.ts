@@ -1,6 +1,6 @@
 /**
- * PR5 12 Smart Rename Modal
- * Pattern {date}_{tag}_{duration}_{orig} with collision-safe numbering (_2, _3) and live preview before saving/copying to exports/
+ * Smart Rename Modal
+ * Naming uses date + tag + duration + original with suffix _2/_3 when needed and shows preview before saving to exports/
  * Example: 20241229_beach_5s_VID_101.mp4
  */
 export type RenameInput = {
