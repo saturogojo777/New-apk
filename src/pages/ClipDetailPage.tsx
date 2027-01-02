@@ -7,7 +7,8 @@ import { hapticLight } from '../lib/haptics';
 import { ShareSheet } from '../components/share/ShareSheet';
 import { Capacitor } from '@capacitor/core';
 
-const MOCK_LINES: TranscriptLine[] = [
+// Mock lines — WEB ONLY, gated behind !Capacitor.isNativePlatform()
+const MOCK_LINES_WEB: TranscriptLine[] = [
   { startMs: 0, endMs: 2100, text: 'Assalamu alaikum, aj chai banate hain' },
   { startMs: 2100, endMs: 4800, text: 'pani garam karo, doodh shamil karo' },
   { startMs: 4800, endMs: 7200, text: 'theek hai, ab adrak dal dete hain' },
@@ -28,16 +29,15 @@ export function ClipDetailPage() {
   const { clips } = useClipsStore();
   const clip = clips.find((c) => c.id === id) ?? clips[0];
   const hasAudio = clip ? clip.hasAudio === 1 : true;
-  const [lines] = React.useState<TranscriptLine[]>(MOCK_LINES);
+  const isNative = Capacitor.isNativePlatform();
+  // Zero fake transcripts on native — honest empty until STT pack downloaded & run
+  const [lines] = React.useState<TranscriptLine[]>(() => (isNative ? [] : MOCK_LINES_WEB));
   const [transcriptQuery, setTranscriptQuery] = React.useState('');
   const [shareOpen, setShareOpen] = React.useState(false);
   const [isNew] = React.useState(false);
   const [meta, setMeta] = React.useState<{ width?: number; height?: number; rotation?: number; durationMs?: number; fps?: number | null; bitrate?: number | null; hasAudio?: boolean } | null>(null);
   const [metaError, setMetaError] = React.useState<string | null>(null);
 
-  const isNative = Capacitor.isNativePlatform();
-
-  // Fetch real metadata via VideoMetadataPlugin.getMetadata on native
   React.useEffect(() => {
     if (!clip?.fileUri || !isNative) return;
     let cancelled = false;
@@ -59,7 +59,6 @@ export function ClipDetailPage() {
     return lines.filter((l) => l.text.toLowerCase().includes(q));
   }, [lines, transcriptQuery]);
 
-  // Exact audio/transcript consistency: never show "No audio" when transcript exists
   const audioStatus = hasAudio ? (lines.length > 0 ? 'Audio • transcribed' : 'Audio') : transcriptQuery || lines.length > 0 ? 'Audio • transcribed' : 'No audio';
   const audioBadgeTone = hasAudio || lines.length > 0 ? 'bg-canvas text-text-secondary border-border' : 'bg-canvas text-text-tertiary border-border';
 
@@ -104,7 +103,6 @@ export function ClipDetailPage() {
         <div className="p-2 rounded-xl bg-[#1C2635] border border-[#EF4444]/30 text-[#F1F5F9] text-xs">Metadata load failed: {metaError}</div>
       )}
 
-      {/* Tag chips + CTAs — guardrail: cyan primary, FolderIcon never trash */}
       <div className="flex items-center gap-2 flex-wrap">
         <span className={`text-[11px] px-2.5 py-1 rounded-full border font-mono ${audioBadgeTone}`}>{audioStatus}</span>
         {isNew && <span className="bg-accent-magenta text-white text-[10px] px-2 py-0.5 rounded-full font-bold">NEW</span>}
@@ -127,11 +125,15 @@ export function ClipDetailPage() {
       </div>
       {shareOpen && <ShareSheet exportPath={`exports/${clip.displayName}`} fileName={clip.displayName} onClose={() => setShareOpen(false)} />}
 
+      {/* Honest transcript status on native */}
       <div className="card p-3">
         <div className="flex items-center justify-between">
           <span className="text-text-primary text-sm font-semibold">Search transcript</span>
           <span className="text-text-tertiary text-[11px]">unicode61</span>
         </div>
+        {isNative && lines.length === 0 && (
+          <div className="mt-2 p-2 rounded-xl bg-canvas border border-border text-text-secondary text-xs">No transcript yet — download STT pack in Settings → Models Manager and tap Transcribe (sherpa-onnx AAR requires Gradle wiring — see deferred list).</div>
+        )}
         <div className="mt-2 flex gap-2">
           <input
             value={transcriptQuery}
@@ -146,9 +148,11 @@ export function ClipDetailPage() {
           )}
         </div>
         <div className="text-text-tertiary text-[11px] mt-1">Tappable line seeks video.currentTime = startMs / 1000 — active cyan highlight.</div>
+        {lines.length === 0 && !isNative && (
+          <div className="text-text-tertiary text-[11px] mt-1">Web preview shows sample lines; native Android shows no fake Urdu — only real STT.</div>
+        )}
       </div>
 
-      {/* Real metadata cards — 2-col, exact consistency, no-audio guard */}
       <div className="card p-3">
         <div className="text-text-primary text-sm font-semibold">Details — real MediaStore</div>
         <div className="grid grid-cols-2 gap-2 mt-2">

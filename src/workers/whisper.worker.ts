@@ -1,8 +1,7 @@
 /**
- * PR4: Bounded Whisper STT Worker (1–2 workers, CPU 4-thread only for v1)
- * - Input: 16kHz mono PCM path or Float32Array
- * - Output: segments {startMs, endMs, text}
- * - Must not block main thread; bounded reuse per perf-memory
+ * Phase E: Bounded Whisper STT Worker — 1–2 workers CPU 4-thread
+ * Zero fake transcripts on native — gate Urdu chai mock behind !isNativePlatform()
+ * Real sherpa-onnx JNI AAR deferred — honest note until Gradle wiring
  */
 
 export type WhisperJob = {
@@ -25,8 +24,13 @@ export type WhisperResult = {
 let activeJobs = 0;
 const MAX_WORKERS = 2;
 
+function isNativePlatform(): boolean {
+  try { return (self as unknown as { Capacitor?: { isNativePlatform: () => boolean } })?.Capacitor?.isNativePlatform?.() ?? false; } catch { return false; }
+}
+
 function mockSegments(clipId: string): WhisperSegment[] {
-  // deterministic mock transcripts for demo
+  // WEB ONLY — never fake Urdu on native Android
+  if (isNativePlatform()) return [];
   if (clipId.includes('chai') || clipId === '1') {
     return [
       { startMs: 0, endMs: 2100, text: 'Assalamu alaikum, aj chai banate hain' },
@@ -44,12 +48,12 @@ self.onmessage = async (e: MessageEvent<WhisperJob>) => {
   const { id, clipId, langHint } = e.data;
   activeJobs++;
   try {
-    // Simulate CPU 4-thread sherpa-onnx inference (real: await sherpa.decode(pcm))
-    // Must respect pack lazy load — zero bytes until user taps Download
-    // Real implementation: const asr = await loadWhisperPack('tiny-q5_1'); asr.transcribe(pcm)
-    await new Promise((r) => setTimeout(r, 80)); // mock decode
-    if (activeJobs > MAX_WORKERS) {
-      // backpressure stub
+    await new Promise((r) => setTimeout(r, 80));
+    if (isNativePlatform()) {
+      // On native, do not fake transcripts — require real sherpa-onnx AAR (deferred, see Phase E notes)
+      const result: WhisperResult = { id, clipId, segments: [], langDetected: langHint ?? 'auto' };
+      (self as unknown as Worker).postMessage(result);
+      return;
     }
     const segments = mockSegments(clipId);
     const result: WhisperResult = {
@@ -63,13 +67,12 @@ self.onmessage = async (e: MessageEvent<WhisperJob>) => {
     (self as unknown as Worker).postMessage({ id, clipId, segments: [], error: String(err) } as unknown as WhisperResult);
   } finally {
     activeJobs--;
-    // Note: temp PCM deletion handled by main thread on finish + on cancel
   }
 };
 
 export const WHISPER_WORKER_SPEC = {
   maxWorkers: MAX_WORKERS,
   cpuThreads: 4,
-  engine: 'sherpa-onnx (MIT/Apache-2.0) deferred to device QA; sandbox uses mock',
-  note: 'Bounded 1–2 workers, Keep awake ON, cancel kills worker + deletes temp PCM'
+  engine: 'sherpa-onnx (MIT/Apache-2.0) — native JNI AAR to be added in android/app/build.gradle (deferred); sandbox uses mock gated by !isNativePlatform',
+  note: 'Bounded 1–2 workers, Keep awake ON, cancel kills worker + deletes temp PCM cache/pcm/'
 } as const;

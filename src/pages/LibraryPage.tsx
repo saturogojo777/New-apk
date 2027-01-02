@@ -103,6 +103,32 @@ export function LibraryPage() {
     setTimeout(() => setRefreshing(false), 900);
   }
 
+  const [tagStatus, setTagStatus] = React.useState<string | null>(null);
+  const [tagging, setTagging] = React.useState(false);
+  async function handleTagClips() {
+    if (clips.length === 0) return;
+    void hapticLight();
+    setTagging(true);
+    setTagStatus('Sampling keyframes…');
+    try {
+      const { tagVideo } = await import('../features/vision/visionTagger');
+      // Lazy — no auto-load on start, only on tap; process first clip as demo
+      const first = clips[0];
+      const tags = await tagVideo(first.fileUri, first.durationMs);
+      if (Capacitor.isNativePlatform() && tags.length === 0) {
+        setTagStatus('Vision runner not bundled — honest no fake tags. Add LiteRT/MediaPipe AAR in android/app/build.gradle to enable EfficientNet-Lite0.');
+      } else if (tags.length > 0) {
+        setTagStatus(`Tagged ${tags.length} tags via EfficientNet-Lite0 3.4 MB`);
+      } else {
+        setTagStatus('No tags — web sandbox gated behind !isNativePlatform()');
+      }
+    } catch (e: any) {
+      setTagStatus(`Tag failed: ${e?.message || String(e)}`);
+    } finally {
+      setTagging(false);
+    }
+  }
+
   const isNative = Capacitor.isNativePlatform();
 
   return (
@@ -159,6 +185,21 @@ export function LibraryPage() {
             <div className="mt-2">
               <TagChips active={activeTags} onToggle={toggleTag} counts={tagCounts} />
             </div>
+          )}
+          {clips.length > 0 && (
+            <div className="px-4 mt-3 flex items-center gap-2">
+              <button
+                onClick={handleTagClips}
+                disabled={tagging}
+                className="touch-target px-4 h-9 rounded-full bg-surface border border-border text-text-primary text-xs font-medium pressable whitespace-nowrap shrink-0 min-h-[44px]"
+              >
+                {tagging ? 'Tagging…' : 'Tag Clips'}
+              </button>
+              <span className="text-text-tertiary text-[11px]">EfficientNet-Lite0 3.4 MB • lazy • Apache-2.0</span>
+            </div>
+          )}
+          {tagStatus && (
+            <div className="mx-4 mt-2 p-2 rounded-xl bg-canvas border border-border text-text-secondary text-xs">{tagStatus}</div>
           )}
         </div>
       </div>
