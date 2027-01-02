@@ -32,9 +32,13 @@ describe('PR4 Clip Detail & Jump Player', () => {
     const src = await import('fs').then((m) => m.readFileSync('src/pages/SettingsPage.tsx', 'utf8'));
     expect(src).toContain('PackManager');
     expect(src).toContain('cancel');
-    expect(src).toContain('Directory.Data/models');
     expect(src).toContain('auto');
     expect(src).toContain('ur');
     expect(src).toContain('en');
+    // Clean Settings: no dev sandbox paths in visible JSX (Phase D)
+    expect(src).not.toContain('Token preview');
+    expect(src).not.toContain('Live useStatusBar');
+    expect(src).not.toContain('Directory.Data/thumbnails');
+    expect(src).not.toContain('Sandbox note');
   });
 });

@@ -13,7 +13,6 @@ const tabs = [
 function LibraryIcon({ active }: { active: boolean }) {
   return (
     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden>
-      {/* Cyan play-triangle active — matches Option A top logo */}
       <path d="M8 5.5 L18.5 12 L8 18.5 Z" fill={active ? '#00E0FF' : 'currentColor'} stroke={active ? '#00E0FF' : 'currentColor'} strokeWidth="1.5" strokeLinejoin="round" />
     </svg>
   );
@@ -28,9 +27,9 @@ function BinsIcon({ active }: { active: boolean }) {
 function SettingsIcon({ active }: { active: boolean }) {
   return (
     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden>
-      {/* Gear SVG — never sun */}
-      <path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z" stroke={active ? '#00E0FF' : 'currentColor'} strokeWidth="1.5" />
-      <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41M14.7 12a2.7 2.7 0 1 1-5.4 0 2.7 2.7 0 0 1 5.4 0Z" stroke={active ? '#00E0FF' : 'currentColor'} strokeWidth="1.4" strokeLinecap="round" />
+      {/* Unmistakable Gear/Cog — 22px, strokeWidth 1.6 */}
+      <circle cx="12" cy="12" r="3.25" stroke={active ? '#00E0FF' : 'currentColor'} strokeWidth="1.6" fill="none" />
+      <path d="M12 2.6 v2.3 M12 19.1 v2.3 M4.9 4.9 l1.6 1.6 M17.5 17.5 l1.6 1.6 M2.6 12 h2.3 M19.1 12 h2.3 M4.9 19.1 l1.6-1.6 M17.5 6.5 l1.6-1.6 M7.9 7.9 a7.2 7.2 0 0 0-1.1 3.1 H4.2 a2 2 0 0 0-1.9 1.3 a2 2 0 0 0 0 1.4 a2 2 0 0 0 1.9 1.3 h2.6 a7.2 7.2 0 0 0 1.1 3.1 a2 2 0 0 0 0.6 1.9 a2 2 0 0 0 1.2 0.7 a2 2 0 0 0 1.3-0.5 l1.8-1.8 a7.2 7.2 0 0 0 3.1 1.1 V19.8 a2 2 0 0 0 1.3 1.9 a2 2 0 0 0 1.4 0 a2 2 0 0 0 1.3-1.9 v-2.6 a7.2 7.2 0 0 0 3.1-1.1 l1.8 1.8 a2 2 0 0 0 1.9 0.6 a2 2 0 0 0 0.7-1.2 a2 2 0 0 0-0.5-1.3 l-1.8-1.8 a7.2 7.2 0 0 0 1.1-3.1 H19.8 a2 2 0 0 0 1.9-1.3 a2 2 0 0 0 0-1.4 a2 2 0 0 0-1.9-1.3 h-2.6 a7.2 7.2 0 0 0-1.1-3.1 a2 2 0 0 0-0.6-1.9 a2 2 0 0 0-1.2-0.7 a2 2 0 0 0-1.3 0.5 L13.9 9 a7.2 7.2 0 0 0-3.1-1.1 V4.2 a2 2 0 0 0-1.3-1.9 a2 2 0 0 0-1.4 0 a2 2 0 0 0-1.3 1.9 v2.6 Z" stroke={active ? '#00E0FF' : 'currentColor'} strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" fill="none" />
     </svg>
   );
 }
@@ -55,7 +54,6 @@ export function AppShell() {
   useBackButton();
   useStatusBar(isDark);
 
-  // Hide SplashScreen via rAF after first paint — kills 2s black gap
   useEffect(() => {
     let cancelled = false;
     const hide = async () => {
@@ -84,7 +82,6 @@ export function AppShell() {
 
   return (
     <div className="min-h-screen bg-canvas flex flex-col">
-      {/* Top scrim — 100% opaque #0A0E14 per DESIGN.md */}
       <div className="safe-scrim" aria-hidden style={{ background: '#0A0E14', borderBottom: '1px solid #243041' }} />
 
       <main className="flex-1 flex flex-col min-w-0">
